@@ -1,0 +1,2066 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>看面相</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+<style>
+  button, [role="button"], select, summary, input:not([type="checkbox"],[type="radio"]) { min-height: 2.25rem; }
+  body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root{
+    --paper:#faf5ec; --paper2:#f3e8d5; --card:#fffdf8; --ink:#26302e; --sub:#7d6a58;
+    --deep:#123b38; --deep2:#0d2b33; --red:#c93a26; --red-d:#a52a18;
+    --gold:#c98a1d; --gold-l:#f2c14e; --teal:#1f7a6d; --line:#ead9bf;
+    --chip:#f7ecd9; --chip-on:#c93a26; --good:#1f7a6d; --mid:#c98a1d; --warn:#c93a26;
+    --shadow:0 14px 34px rgba(94,58,16,.13), 0 2px 8px rgba(94,58,16,.07);
+    --r-lg:24px; --r-md:18px; --r-sm:13px;
+    --ease:cubic-bezier(.22,.9,.28,1);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --paper:#141b26; --paper2:#1b2434; --card:#1e2838; --ink:#f3e9da; --sub:#b7a58e;
+      --deep:#0e2f2c; --deep2:#0a1f28; --red:#ff6a4d; --red-d:#e04c30;
+      --gold:#e8a83e; --gold-l:#ffd27a; --teal:#3ec9b2; --line:#334155;
+      --chip:#273449; --chip-on:#c93a26; --good:#3ec9b2; --mid:#e8a83e; --warn:#ff6a4d;
+      --shadow:0 14px 34px rgba(0,0,0,.42), 0 2px 8px rgba(0,0,0,.3);
+    }
+  }
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; color:var(--ink);
+    font-family:"Noto Sans TC", system-ui, -apple-system, "PingFang TC", sans-serif;
+    background:
+      radial-gradient(110% 46% at 50% -6%, var(--paper2) 0%, transparent 62%),
+      var(--paper);
+    min-height:100dvh;
+  }
+  .wrap{max-width:640px;margin:0 auto;padding:14px 16px 44px}
+  h1,h2,h3,.serif{font-family:"Noto Serif TC", serif}
+
+  /* ================= hero：深色命盤海報 ================= */
+  .hero{
+    position:relative;overflow:hidden;border-radius:28px;color:#f7ecd9;
+    background:
+      radial-gradient(90% 120% at 88% -10%, rgba(242,193,78,.28) 0%, transparent 55%),
+      radial-gradient(70% 90% at -10% 110%, rgba(31,122,109,.5) 0%, transparent 60%),
+      linear-gradient(150deg, var(--deep) 0%, var(--deep2) 78%);
+    box-shadow:var(--shadow);padding:20px 20px 16px;
+  }
+  .hero .compass-deco{
+    position:absolute;right:-64px;top:-64px;width:230px;height:230px;opacity:.34;
+    animation:compassSpin 70s linear infinite;pointer-events:none;
+  }
+  .hero .cloud-deco{position:absolute;left:-8px;bottom:6px;width:190px;opacity:.16;pointer-events:none}
+  @keyframes compassSpin{to{transform:rotate(360deg)}}
+  .hero-top{position:relative;display:flex;gap:12px;align-items:flex-start;z-index:2}
+  .hero-kicker{
+    display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:900;
+    letter-spacing:.34em;color:var(--gold-l);
+  }
+  .hero-kicker::before,.hero-kicker::after{content:"";width:18px;height:1.5px;background:var(--gold-l);opacity:.7}
+  .hero h1{
+    margin:4px 0 0;font-size:42px;font-weight:900;letter-spacing:.18em;line-height:1.12;
+    color:#fdf6e7;text-shadow:0 3px 18px rgba(0,0,0,.35);
+  }
+  .hero .tag{margin:7px 0 0;font-size:14px;line-height:1.7;color:#e5d6ba;max-width:24em}
+  .hero .tag b{color:var(--gold-l)}
+  .hero-stamp{
+    position:absolute;right:16px;top:74px;z-index:2;writing-mode:vertical-rl;
+    font-family:"Noto Serif TC",serif;font-weight:900;font-size:13px;letter-spacing:.42em;
+    color:#fff;background:var(--red);border-radius:7px;padding:9px 4px 5px;
+    box-shadow:0 6px 16px rgba(0,0,0,.35);transform:rotate(3deg);
+  }
+  .sound-btn{
+    margin-left:auto;flex:0 0 auto;width:40px;height:40px;border-radius:50%;
+    border:1.5px solid rgba(242,193,78,.55);background:rgba(255,253,248,.1);color:var(--gold-l);
+    cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;
+  }
+  .sound-btn svg{width:20px;height:20px}
+
+  /* ================= 算命師角色 + 對話泡泡 ================= */
+  .teller-row{position:relative;z-index:2;display:flex;gap:12px;align-items:center;margin-top:14px}
+  .teller{
+    flex:0 0 auto;width:104px;height:104px;border-radius:50%;overflow:hidden;position:relative;
+    background:radial-gradient(circle at 50% 32%, #fff8ea 0%, #f6e3c2 72%, #eed3a8 100%);
+    border:2.5px solid var(--gold-l);
+    box-shadow:0 8px 22px rgba(0,0,0,.32), inset 0 0 0 4px rgba(201,138,29,.22);
+  }
+  .teller svg{width:100%;height:100%;display:block}
+  .teller.small{width:76px;height:76px;border-color:var(--line);box-shadow:0 6px 16px rgba(94,58,16,.16)}
+  .say{
+    position:relative;flex:1;min-width:0;background:#fffdf8;color:#33302a;border-radius:18px;
+    padding:11px 14px 12px;box-shadow:0 8px 20px rgba(0,0,0,.22);
+  }
+  .say::before{
+    content:"";position:absolute;left:-7px;top:50%;width:14px;height:14px;background:inherit;
+    transform:translateY(-50%) rotate(45deg);border-radius:3px;
+  }
+  .say-name{display:block;font-size:11.5px;font-weight:900;letter-spacing:.22em;color:var(--red);margin-bottom:2px}
+  .say-text{margin:0;font-size:15.5px;font-weight:700;line-height:1.65;transition:opacity .22s var(--ease)}
+  .say-text.swap{opacity:0}
+  .think-dots{display:none;gap:4px;margin-top:5px}
+  .think-dots i{width:6px;height:6px;border-radius:50%;background:var(--gold);animation:thinkDot 1.1s ease-in-out infinite}
+  .think-dots i:nth-child(2){animation-delay:.16s}.think-dots i:nth-child(3){animation-delay:.32s}
+  .say.thinking .think-dots{display:flex}
+  @keyframes thinkDot{0%,100%{transform:translateY(0);opacity:.45}50%{transform:translateY(-4px);opacity:1}}
+  .card .say{box-shadow:none;border:1.5px solid var(--line);background:var(--chip);color:var(--ink)}
+  .card .teller-row{margin:0 0 14px}
+
+  /* --- 角色動作（SVG 群組） --- */
+  .teller .t-all{transform-box:fill-box;transform-origin:50% 92%}
+  .teller .t-head{transform-box:fill-box;transform-origin:50% 78%}
+  .teller .t-beard{transform-box:fill-box;transform-origin:50% 6%}
+  .teller .t-arm-r,.teller .t-arm-l{transform-box:fill-box;transform-origin:18% 22%}
+  .teller .t-arm-l{transform-origin:82% 22%}
+  .teller .t-fan{transform-box:fill-box;transform-origin:50% 96%}
+  .teller .t-eye{transform-box:fill-box;transform-origin:50% 50%;animation:blink 4.8s ease-in-out infinite}
+  .teller .t-finger{transform-box:fill-box;transform-origin:50% 88%}
+  @keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+  @keyframes tBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.4px)}}
+  .teller svg{animation:tBob 3.6s ease-in-out infinite}
+  /* 迎客拱手 */
+  .teller.act-welcome .t-all{animation:bow 2.2s var(--ease) infinite}
+  .teller.act-welcome .t-arm-r{transform:rotate(-38deg) translate(-6px,-4px)}
+  .teller.act-welcome .t-fan{animation:fanWave 1.6s ease-in-out infinite}
+  @keyframes bow{0%,100%{transform:rotate(0) translateY(0)}38%,62%{transform:rotate(3.4deg) translateY(3px)}}
+  /* 捋鬚沉思 */
+  .teller.act-think .t-head{animation:headTilt 2.6s ease-in-out infinite}
+  .teller.act-think .t-arm-r{animation:strokeBeard 1.7s ease-in-out infinite}
+  .teller.act-think .t-beard{animation:beardSway 1.7s ease-in-out infinite}
+  @keyframes headTilt{0%,100%{transform:rotate(-3.4deg)}50%{transform:rotate(2.4deg) translateY(1.4px)}}
+  @keyframes strokeBeard{0%,100%{transform:rotate(-46deg) translate(-9px,-7px)}50%{transform:rotate(-40deg) translate(-11px,-1px)}}
+  @keyframes beardSway{0%,100%{transform:rotate(0)}50%{transform:rotate(1.8deg)}}
+  /* 掐指一算 */
+  .teller.act-count .t-head{animation:nodSmall .85s ease-in-out infinite}
+  .teller.act-count .t-arm-r{transform:rotate(-30deg) translate(-4px,-9px)}
+  .teller.act-count .t-finger{animation:fingerTap .5s ease-in-out infinite}
+  .teller.act-count .t-finger.f2{animation-delay:.12s}
+  .teller.act-count .t-finger.f3{animation-delay:.24s}
+  .teller.act-count .t-finger.f4{animation-delay:.36s}
+  @keyframes fingerTap{0%,100%{transform:rotate(0)}50%{transform:rotate(-26deg) translateY(1.6px)}}
+  @keyframes nodSmall{0%,100%{transform:rotate(2.6deg) translateY(1.6px)}50%{transform:rotate(-1deg)}}
+  /* 搖扇 */
+  .teller.act-fan .t-fan{animation:fanWave 1.35s ease-in-out infinite}
+  .teller.act-fan .t-head{animation:headSway 2.7s ease-in-out infinite}
+  @keyframes fanWave{0%,100%{transform:rotate(-11deg)}50%{transform:rotate(13deg)}}
+  @keyframes headSway{0%,100%{transform:rotate(-2.2deg)}50%{transform:rotate(2.2deg)}}
+  /* 點頭 */
+  .teller.act-nod .t-head{animation:nodBig 1.15s ease-in-out infinite}
+  .teller.act-nod .t-fan{animation:fanWave 2.2s ease-in-out infinite}
+  @keyframes nodBig{0%,100%{transform:rotate(0)}45%{transform:rotate(4.6deg) translateY(2.6px)}}
+  /* 道賀 */
+  .teller.act-happy .t-all{animation:happyBounce .9s var(--ease) infinite}
+  .teller.act-happy .t-fan{animation:fanWave .8s ease-in-out infinite}
+  .teller.act-happy .t-arm-r{transform:rotate(-52deg) translate(-8px,-8px)}
+  @keyframes happyBounce{0%,100%{transform:translateY(0)}42%{transform:translateY(-5px) rotate(-1.6deg)}}
+  /* 提醒 */
+  .teller.act-warn .t-head{animation:headShake 2.4s ease-in-out infinite}
+  .teller.act-warn .t-fan{animation:fanWave 2.8s ease-in-out infinite}
+  @keyframes headShake{0%,100%{transform:rotate(0)}22%{transform:rotate(-3.6deg)}55%{transform:rotate(3.2deg)}80%{transform:rotate(-1.6deg)}}
+
+  /* 回紋分隔帶 */
+  .meander{
+    height:11px;margin:14px 2px 2px;opacity:.55;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='11' viewBox='0 0 22 11'%3E%3Cpath d='M1 10 V2 H17 V8 H6 V5 H13' fill='none' stroke='%23c98a1d' stroke-width='1.7'/%3E%3C/svg%3E");
+    background-repeat:repeat-x;background-size:22px 11px;
+  }
+
+  /* ================= 步驟 ================= */
+  .steps{display:flex;gap:8px;margin:12px 0 14px}
+  .step-dot{
+    flex:1;text-align:center;padding:10px 4px;border-radius:999px;font-size:13.5px;font-weight:700;
+    background:var(--chip);color:var(--sub);border:1.5px solid transparent;transition:all .3s var(--ease);
+  }
+  .step-dot.on{background:linear-gradient(135deg,var(--red),var(--red-d));color:#fff;box-shadow:0 8px 18px rgba(201,58,38,.32)}
+  .step-dot.done{background:var(--card);color:var(--teal);border-color:var(--teal)}
+  .panel{display:none}
+  .panel.on{display:block;animation:fadeUp .4s var(--ease) both}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+  .card{
+    background:var(--card);border:1.5px solid var(--line);border-radius:var(--r-lg);
+    padding:20px 18px;box-shadow:var(--shadow);margin-bottom:14px;
+  }
+  .card h2{margin:0 0 5px;font-size:20px;font-weight:900;letter-spacing:.06em;display:flex;align-items:center;gap:9px}
+  .card h2::before{content:"";width:9px;height:9px;flex:0 0 auto;background:var(--gold-l);
+    transform:rotate(45deg);border:1.5px solid var(--gold);border-radius:2px}
+  .card .hint{margin:0 0 14px;font-size:13.5px;color:var(--sub);line-height:1.65}
+  .field-label{font-size:14.5px;font-weight:900;margin:17px 0 8px;display:flex;align-items:center;gap:7px}
+  .field-label:first-of-type{margin-top:2px}
+  .field-label .no{
+    width:20px;height:20px;border-radius:50%;background:linear-gradient(135deg,var(--gold-l),var(--gold));
+    color:#fff;font-size:12px;display:inline-flex;align-items:center;justify-content:center;font-weight:900;flex:0 0 auto;
+  }
+  .field-label .auto{font-size:12px;font-weight:500;color:var(--teal)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{
+    border:1.5px solid var(--line);background:var(--chip);color:var(--ink);cursor:pointer;
+    border-radius:999px;padding:10px 18px;font-size:15.5px;font-weight:700;font-family:inherit;
+    transition:all .18s var(--ease);min-height:44px;
+  }
+  .chip:active{transform:scale(.96)}
+  .chip.on{background:var(--chip-on);border-color:var(--chip-on);color:#fff;box-shadow:0 6px 14px rgba(201,58,38,.3)}
+  .zgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .zbtn{
+    border:1.5px solid var(--line);background:var(--chip);color:var(--ink);cursor:pointer;
+    border-radius:var(--r-sm);padding:9px 2px 7px;font-family:inherit;transition:all .18s var(--ease);min-height:58px;
+  }
+  .zbtn .z{font-family:"Noto Serif TC",serif;font-size:21px;font-weight:900;line-height:1.15;display:block}
+  .zbtn .e{font-size:11px;color:var(--sub);display:block;margin-top:1px}
+  .zbtn.on{background:var(--chip-on);border-color:var(--chip-on);color:#fff;box-shadow:0 6px 14px rgba(201,58,38,.3)}
+  .zbtn.on .e{color:#ffd9c9}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  select, input[type="number"]{
+    width:100%;padding:11px 12px;border-radius:var(--r-sm);border:1.5px solid var(--line);
+    background:var(--chip);color:var(--ink);font-size:16px;font-family:inherit;font-weight:700;
+    min-height:48px;appearance:none;
+  }
+  select{background-image:linear-gradient(45deg,transparent 50%,var(--sub) 50%),linear-gradient(135deg,var(--sub) 50%,transparent 50%);
+    background-position:calc(100% - 18px) 55%,calc(100% - 12px) 55%;background-size:6px 6px;background-repeat:no-repeat}
+  .err{display:none;margin-top:12px;padding:11px 13px;border-radius:var(--r-sm);background:rgba(201,58,38,.1);
+    color:var(--red);font-size:14px;font-weight:700;line-height:1.6}
+  .err.show{display:block}
+  .btn{
+    display:flex;align-items:center;justify-content:center;gap:8px;width:100%;
+    border:none;cursor:pointer;border-radius:999px;padding:15px 20px;min-height:54px;
+    font-size:17px;font-weight:900;font-family:inherit;letter-spacing:.08em;transition:all .18s var(--ease);
+  }
+  .btn:active{transform:scale(.98)}
+  .btn-primary{background:linear-gradient(135deg,var(--red),var(--red-d));color:#fff;box-shadow:0 12px 24px rgba(201,58,38,.34)}
+  .btn-gold{background:linear-gradient(135deg,var(--gold-l),var(--gold));color:#4a2c00;box-shadow:0 12px 24px rgba(201,138,29,.34)}
+  .btn-ghost{background:var(--card);color:var(--sub);border:1.5px solid var(--line);box-shadow:none}
+  .btn[disabled]{opacity:.45;pointer-events:none}
+  .btn-row{display:grid;grid-template-columns:1fr 1.6fr;gap:10px;margin-top:14px}
+  .btn-row.equal{grid-template-columns:1fr 1fr}
+  .sub-note{margin:11px 2px 0;font-size:12.5px;color:var(--sub);text-align:center;line-height:1.65}
+
+  /* ================= 鏡頭舞台 ================= */
+  .stage{
+    position:relative;border-radius:var(--r-lg);overflow:hidden;background:#14202b;
+    aspect-ratio:3/3.4;max-height:64dvh;margin:0 auto;width:100%;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:inset 0 0 0 1.5px rgba(242,193,78,.35), 0 16px 36px rgba(13,43,51,.35);
+  }
+  .stage video,.stage img.photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .stage video{transform:scaleX(-1)}
+  .stage canvas.overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+  .stage .oval{
+    position:absolute;left:50%;top:46%;width:62%;aspect-ratio:3/4;transform:translate(-50%,-50%);
+    border:2.5px dashed rgba(242,193,78,.92);border-radius:50%;pointer-events:none;z-index:3;
+    box-shadow:0 0 0 999px rgba(10,22,30,.30);transition:border-color .25s, box-shadow .25s;
+  }
+  .stage .oval.aligned{
+    border:3px solid #3ec9b2;border-style:solid;
+    box-shadow:0 0 0 999px rgba(10,22,30,.18), 0 0 26px 4px rgba(62,201,178,.55);
+  }
+  .stage .corner{position:absolute;width:26px;height:26px;z-index:3;pointer-events:none;opacity:.9}
+  .stage .corner::before,.stage .corner::after{content:"";position:absolute;background:var(--gold-l);border-radius:2px}
+  .stage .corner::before{width:100%;height:3.5px}
+  .stage .corner::after{width:3.5px;height:100%}
+  .corner.tl{left:12px;top:12px}.corner.tr{right:12px;top:12px;transform:scaleX(-1)}
+  .corner.bl{left:12px;bottom:12px;transform:scaleY(-1)}.corner.br{right:12px;bottom:12px;transform:scale(-1)}
+  .stage .stage-msg{
+    position:relative;z-index:2;color:#f7ecd9;text-align:center;padding:24px;line-height:1.75;font-size:15px;
+  }
+  .stage .stage-msg .big{font-family:"Noto Serif TC",serif;font-size:21px;font-weight:900;display:block;margin-bottom:6px;color:var(--gold-l)}
+  .guide-pill{
+    position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:5;white-space:nowrap;
+    background:rgba(13,32,38,.82);color:#fdf3dd;border:1.5px solid rgba(242,193,78,.6);
+    font-size:14.5px;font-weight:900;letter-spacing:.04em;border-radius:999px;padding:8px 17px;
+    backdrop-filter:blur(4px);transition:all .25s var(--ease);max-width:92%;
+  }
+  .guide-pill.ok{background:rgba(18,84,74,.9);border-color:#3ec9b2;color:#eafff8}
+  .align-bar{
+    position:absolute;left:12%;right:12%;bottom:16px;height:9px;border-radius:999px;z-index:5;
+    background:rgba(255,255,255,.22);overflow:hidden;border:1px solid rgba(255,255,255,.35);
+  }
+  .align-bar i{display:block;height:100%;width:0;border-radius:999px;
+    background:linear-gradient(90deg,var(--gold-l),#3ec9b2);transition:width .14s linear}
+  .stage-caption{
+    position:absolute;left:14px;right:14px;bottom:14px;z-index:5;text-align:center;
+    background:rgba(13,32,38,.86);color:#fdf3dd;border:1.5px solid rgba(242,193,78,.55);
+    border-radius:15px;padding:10px 14px;font-size:15px;font-weight:900;line-height:1.55;
+    backdrop-filter:blur(4px);
+  }
+  .scanline{
+    position:absolute;left:6%;right:6%;height:3px;border-radius:3px;z-index:4;pointer-events:none;
+    background:linear-gradient(90deg,transparent,var(--gold-l),transparent);
+    box-shadow:0 0 18px 4px rgba(242,193,78,.8);display:none;
+  }
+  .scanline.go{display:block;animation:scan 1.15s ease-in-out infinite alternate}
+  @keyframes scan{from{top:8%}to{top:90%}}
+  .cam-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+  .auto-toggle{
+    display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:var(--chip);
+    color:var(--sub);border-radius:999px;padding:7px 8px 7px 14px;font-size:13px;font-weight:900;
+    font-family:inherit;cursor:pointer;min-height:40px;
+  }
+  .auto-toggle .track{width:42px;height:24px;border-radius:999px;background:#cdbb9c;position:relative;transition:background .2s;flex:0 0 auto}
+  .auto-toggle .track::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;
+    background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .22s var(--ease)}
+  .auto-toggle[aria-pressed="true"]{color:var(--teal);border-color:var(--teal)}
+  .auto-toggle[aria-pressed="true"] .track{background:var(--teal)}
+  .auto-toggle[aria-pressed="true"] .track::after{transform:translateX(18px)}
+  .privacy{font-size:12.5px;color:var(--sub);line-height:1.65;margin:0;text-align:right}
+  .backup{
+    display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:16px;padding-top:14px;
+    border-top:1.5px dashed var(--line);
+  }
+  .backup span{font-size:13px;font-weight:700;color:var(--sub)}
+  .backup button{
+    border:1.5px solid var(--line);background:var(--card);color:var(--sub);cursor:pointer;
+    border-radius:999px;padding:8px 16px;font-size:13.5px;font-weight:900;font-family:inherit;min-height:40px;
+    transition:all .18s var(--ease);
+  }
+  .backup button:active{transform:scale(.96)}
+  .manual-group{margin-bottom:4px}
+
+  /* ================= 結果：命盤海報 ================= */
+  .result-head{
+    position:relative;overflow:hidden;text-align:center;color:#f7ecd9;border:none;
+    background:
+      radial-gradient(90% 110% at 90% -10%, rgba(242,193,78,.30) 0%, transparent 55%),
+      radial-gradient(70% 90% at -10% 115%, rgba(31,122,109,.55) 0%, transparent 60%),
+      linear-gradient(155deg, var(--deep) 0%, var(--deep2) 80%);
+  }
+  .result-head .compass-deco{
+    position:absolute;left:-70px;top:-70px;width:220px;height:220px;opacity:.30;
+    animation:compassSpin 80s linear infinite reverse;pointer-events:none;
+  }
+  .result-head .teller-row{text-align:left;margin:0 0 8px}
+  .result-head .say{box-shadow:0 8px 20px rgba(0,0,0,.28)}
+  .result-head .who{position:relative;font-size:14.5px;color:#e5d6ba;font-weight:700;line-height:1.75}
+  .result-head .who b{color:var(--gold-l)}
+  .stamp-wrap{position:relative;display:flex;align-items:center;justify-content:center;gap:20px;margin:12px 0 2px}
+  .stamp{
+    width:118px;height:118px;border-radius:16px;border:4px solid var(--gold-l);color:var(--gold-l);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    font-family:"Noto Serif TC",serif;transform:rotate(-6deg);flex:0 0 auto;
+    background:rgba(201,58,38,.22);box-shadow:0 10px 26px rgba(0,0,0,.35), inset 0 0 0 2px rgba(242,193,78,.35);
+  }
+  .stamp.go{animation:stampIn .5s cubic-bezier(.2,2.1,.4,1) both}
+  @keyframes stampIn{0%{transform:rotate(-6deg) scale(2.4);opacity:0}60%{opacity:1}100%{transform:rotate(-6deg) scale(1);opacity:1}}
+  .stamp .g{font-size:38px;font-weight:900;letter-spacing:.1em;line-height:1.1}
+  .stamp .s{font-size:12px;font-weight:700;letter-spacing:.34em}
+  .score-ring{position:relative;width:118px;height:118px;flex:0 0 auto}
+  .score-ring svg{transform:rotate(-90deg)}
+  .result-head .score-ring svg circle:first-child{stroke:rgba(247,236,217,.18)}
+  .score-ring .num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .score-ring .num b{font-size:36px;font-weight:900;line-height:1;color:#fdf6e7}
+  .score-ring .num span{font-size:11.5px;color:#e5d6ba;font-weight:700;margin-top:3px}
+  .tags{position:relative;display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:13px}
+  .tag-pill{
+    font-size:13px;font-weight:900;padding:6px 13px;border-radius:999px;
+    background:rgba(247,236,217,.13);border:1.5px solid rgba(242,193,78,.45);color:#fdf3dd;
+  }
+  .tag-pill.hot{background:var(--red);border-color:var(--red);color:#fff}
+  .tag-pill.cool{background:var(--teal);border-color:var(--teal);color:#fff}
+  .verdict{font-size:15.5px;line-height:1.88;margin:14px 2px 0;text-align:left}
+  .result-head .verdict{position:relative;color:#f3e9d4}
+  .confetti{position:absolute;top:-8px;width:8px;height:12px;border-radius:2px;z-index:3;pointer-events:none;
+    animation:confettiFall 2.4s var(--ease) forwards}
+  @keyframes confettiFall{
+    0%{transform:translateY(0) rotate(0);opacity:1}
+    100%{transform:translateY(340px) rotate(560deg);opacity:0}
+  }
+
+  .bar-row{display:grid;grid-template-columns:64px 1fr 40px;align-items:center;gap:10px;margin:13px 0}
+  .bar-row .bl{font-weight:900;font-size:15px}
+  .bar-row .bv{font-weight:900;font-size:16px;text-align:right}
+  .bar-track{height:14px;border-radius:999px;background:var(--chip);overflow:hidden;border:1px solid var(--line)}
+  .bar-fill{height:100%;border-radius:999px;width:0;transition:width 1.05s var(--ease)}
+  .bar-note{grid-column:1/-1;font-size:13px;color:var(--sub);line-height:1.65;margin-top:-6px}
+  .ting{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+  .ting-card{border:1.5px solid var(--line);border-radius:var(--r-md);padding:13px 10px;text-align:center;background:var(--chip)}
+  .ting-card.now{border-color:var(--red);background:rgba(201,58,38,.07);box-shadow:0 8px 18px rgba(201,58,38,.16)}
+  .ting-card .t{font-family:"Noto Serif TC",serif;font-weight:900;font-size:16.5px}
+  .ting-card .age{font-size:11px;color:var(--sub);font-weight:700;margin:2px 0 6px;white-space:nowrap}
+  .ting-card .sc{font-size:24px;font-weight:900;line-height:1.1}
+  .ting-card .now-tag{display:inline-block;margin-top:6px;font-size:11px;font-weight:900;color:#fff;background:var(--red);border-radius:999px;padding:2px 9px}
+  .ting-note{font-size:13.5px;color:var(--sub);line-height:1.78;margin:12px 2px 0}
+  .organ{display:flex;gap:12px;padding:13px 0;border-bottom:1px dashed var(--line)}
+  .organ:last-child{border-bottom:none;padding-bottom:2px}
+  .organ .ic{
+    flex:0 0 46px;width:46px;height:46px;border-radius:14px;background:var(--chip);
+    border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;
+    font-family:"Noto Serif TC",serif;font-size:20px;font-weight:900;color:var(--red);
+  }
+  .organ .bd{flex:1;min-width:0}
+  .organ .tt{font-weight:900;font-size:15.5px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .organ .tt .officer{font-size:12px;color:var(--gold);font-weight:900}
+  .organ .tt .sc{margin-left:auto;font-size:17px}
+  .organ p{margin:4px 0 0;font-size:13.8px;line-height:1.78;color:var(--sub)}
+  .palaces{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .palace{border:1.5px solid var(--line);border-radius:15px;padding:11px 12px;background:var(--chip)}
+  .palace .pt{display:flex;align-items:baseline;gap:6px}
+  .palace .pt b{font-family:"Noto Serif TC",serif;font-size:15.5px}
+  .palace .pt .where{font-size:11px;color:var(--sub);font-weight:700}
+  .palace .pt .lv{margin-left:auto;font-size:12px;font-weight:900;padding:2px 8px;border-radius:999px;color:#fff}
+  .palace p{margin:6px 0 0;font-size:12.8px;line-height:1.72;color:var(--sub)}
+  .lucky{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-top:12px}
+  .lucky .lk{border:1.5px solid var(--line);border-radius:15px;padding:11px 8px;text-align:center;background:var(--chip)}
+  .lucky .lk .k{font-size:11.5px;color:var(--sub);font-weight:900;letter-spacing:.14em}
+  .lucky .lk .v{font-size:16.5px;font-weight:900;margin-top:4px;display:flex;align-items:center;justify-content:center;gap:6px}
+  .swatch{width:16px;height:16px;border-radius:50%;border:2px solid rgba(0,0,0,.15);display:inline-block}
+  .advice{margin:0;padding:0;list-style:none}
+  .advice li{position:relative;padding:9px 0 9px 30px;font-size:14.5px;line-height:1.82;border-bottom:1px dashed var(--line)}
+  .advice li:last-child{border-bottom:none}
+  .advice li::before{
+    content:"福";position:absolute;left:0;top:11px;width:21px;height:21px;border-radius:6px;
+    background:var(--red);color:#fff;font-size:12px;font-weight:900;
+    display:flex;align-items:center;justify-content:center;font-family:"Noto Serif TC",serif;
+  }
+  .disclaimer{font-size:12.5px;color:var(--sub);line-height:1.85;text-align:center;padding:6px 10px 0}
+  .disclaimer a{color:var(--gold);font-weight:700}
+  .hidden{display:none !important}
+  @media (max-width:380px){
+    .hero h1{font-size:35px}
+    .teller{width:88px;height:88px}
+    .teller.small{width:66px;height:66px}
+    .say-text{font-size:14.5px}
+    .hero-stamp{display:none}
+    .palaces{grid-template-columns:1fr}
+    .stamp,.score-ring{width:104px;height:104px}
+    .stamp .g{font-size:33px}
+    .guide-pill{font-size:13px;padding:7px 13px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .panel.on,.stamp.go{animation:none}
+    .scanline.go{animation:none;top:45%}
+    .bar-fill,.say-text{transition:none}
+    .hero .compass-deco,.result-head .compass-deco,.teller svg,.teller .t-eye,
+    .teller.act-welcome .t-all,.teller.act-welcome .t-fan,
+    .teller.act-think .t-head,.teller.act-think .t-arm-r,.teller.act-think .t-beard,
+    .teller.act-count .t-head,.teller.act-count .t-finger,
+    .teller.act-fan .t-fan,.teller.act-fan .t-head,
+    .teller.act-nod .t-head,.teller.act-nod .t-fan,
+    .teller.act-happy .t-all,.teller.act-happy .t-fan,
+    .teller.act-warn .t-head,.teller.act-warn .t-fan,
+    .think-dots i,.confetti{animation:none !important}
+    .confetti{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- hero -->
+  <header class="hero">
+    <svg class="compass-deco" viewBox="0 0 240 240" aria-hidden="true">
+      <g fill="none" stroke="#f2c14e">
+        <circle cx="120" cy="120" r="112" stroke-width="1.6"/>
+        <circle cx="120" cy="120" r="96" stroke-width="7" stroke-dasharray="3 12.1"/>
+        <circle cx="120" cy="120" r="80" stroke-width="1.4"/>
+        <circle cx="120" cy="120" r="58" stroke-width="10" stroke-dasharray="40 5.6"/>
+        <circle cx="120" cy="120" r="40" stroke-width="1.4"/>
+        <path d="M120 8 V232 M8 120 H232 M41 41 L199 199 M199 41 L41 199" stroke-width="1"/>
+      </g>
+      <g fill="#f2c14e">
+        <path d="M120 26 l7 12 h-14 Z"/><path d="M120 214 l7-12 h-14 Z"/>
+        <path d="M26 120 l12-7 v14 Z"/><path d="M214 120 l-12-7 v14 Z"/>
+        <circle cx="120" cy="120" r="7"/>
+      </g>
+    </svg>
+    <svg class="cloud-deco" viewBox="0 0 200 46" aria-hidden="true">
+      <g fill="none" stroke="#f2c14e" stroke-width="2.4" stroke-linecap="round">
+        <path d="M6 36 q14-16 30-8 q4-13 19-13 q13 0 17 10 q15-5 24 7 q13-8 26 0 q6-11 20-10 q13 1 16 11 q14-6 24 3"/>
+        <path d="M22 44 q12-9 26-4 M120 44 q12-9 26-4"/>
+      </g>
+    </svg>
+    <div class="hero-top">
+      <div>
+        <span class="hero-kicker">三停・五官・十二宮</span>
+        <h1>看面相</h1>
+        <p class="tag">開鏡頭讓相士瞧瞧，結合<b>性別、年齡與生肖</b>，綜合判斷吉凶運勢。</p>
+      </div>
+      <button class="sound-btn" id="soundBtn" aria-label="聲音開關" aria-pressed="true"></button>
+    </div>
+    <span class="hero-stamp">相由心生</span>
+    <div class="teller-row">
+      <div class="teller act-welcome" data-teller aria-hidden="true"></div>
+      <div class="say">
+        <span class="say-name">福伯相士</span>
+        <p class="say-text">來來來，坐下。先報性別、年齡與生肖，老夫開鏡頭替你看相。</p>
+        <span class="think-dots"><i></i><i></i><i></i></span>
+      </div>
+    </div>
+  </header>
+  <div class="meander" aria-hidden="true"></div>
+
+  <nav class="steps" aria-label="步驟">
+    <div class="step-dot on" id="dot1">① 基本資料</div>
+    <div class="step-dot" id="dot2">② 開鏡頭看相</div>
+    <div class="step-dot" id="dot3">③ 命盤結果</div>
+  </nav>
+
+  <!-- ============ STEP 1 ============ -->
+  <section class="panel on" id="panel1">
+    <div class="card">
+      <h2>先報上生辰資料</h2>
+      <p class="hint">性別、年齡與生肖會納入綜合判斷：年齡決定三停中哪一停「當運」，生肖則對照今年太歲關係。</p>
+
+      <div class="field-label"><span class="no">1</span>性別</div>
+      <div class="chips" id="genderChips">
+        <button class="chip" data-g="男">男</button>
+        <button class="chip" data-g="女">女</button>
+        <button class="chip" data-g="不透露">不透露</button>
+      </div>
+
+      <div class="field-label"><span class="no">2</span>出生年與年齡 <span class="auto" id="ageAuto"></span></div>
+      <div class="row2">
+        <select id="birthYear" aria-label="出生年"></select>
+        <input type="number" id="ageInput" inputmode="numeric" min="1" max="120" placeholder="年齡（歲）" aria-label="年齡" />
+      </div>
+
+      <div class="field-label"><span class="no">3</span>生肖 <span class="auto" id="zodiacAuto"></span></div>
+      <div class="zgrid" id="zodiacGrid"></div>
+
+      <div class="err" id="err1"></div>
+      <div style="height:14px"></div>
+      <button class="btn btn-primary" id="toStep2">開啟鏡頭看面相 →</button>
+      <p class="sub-note">按下後會開啟前鏡頭即時偵測面相；沒有鏡頭也沒關係，下一步有上傳照片／手動選特徵備援。</p>
+    </div>
+  </section>
+
+  <!-- ============ STEP 2 ============ -->
+  <section class="panel" id="panel2">
+    <div class="card">
+      <h2>開鏡頭看面相</h2>
+      <p class="hint">正面對鏡、光線充足，把臉放進金色框框裡；對準後會自動擷取，相士逐宮位替你判讀。</p>
+      <div class="teller-row">
+        <div class="teller small act-fan" data-teller aria-hidden="true"></div>
+        <div class="say">
+          <span class="say-name">福伯相士</span>
+          <p class="say-text">鏡頭開好後，把臉對準框框，老夫仔細瞧瞧。</p>
+          <span class="think-dots"><i></i><i></i><i></i></span>
+        </div>
+      </div>
+
+      <!-- camera / upload stage -->
+      <div id="photoPane">
+        <div class="stage" id="stage">
+          <video id="camVideo" playsinline muted class="hidden"></video>
+          <img id="photoImg" class="photo hidden" alt="待分析的面相照片" />
+          <canvas id="overlay" class="overlay"></canvas>
+          <div class="oval hidden" id="ovalGuide"></div>
+          <span class="corner tl"></span><span class="corner tr"></span>
+          <span class="corner bl"></span><span class="corner br"></span>
+          <div class="guide-pill hidden" id="guidePill">把臉放進框框裡</div>
+          <div class="align-bar hidden" id="alignBar"><i id="alignFill"></i></div>
+          <div class="stage-caption hidden" id="stageCaption"></div>
+          <div class="scanline" id="scanline"></div>
+          <div class="stage-msg" id="stageMsg">
+            <span class="big">開啟鏡頭中…</span>
+            請允許相機權限，正面對鏡、臉部完整入鏡。
+          </div>
+        </div>
+        <div class="err" id="err2"></div>
+        <div style="height:12px"></div>
+        <button class="btn btn-primary" id="camBtn">開啟鏡頭看面相</button>
+        <button class="btn btn-gold hidden" id="shootBtn">就這樣，開始看相</button>
+        <div class="cam-tools">
+          <button class="auto-toggle" id="autoToggle" aria-pressed="true">對準自動擷取<span class="track"></span></button>
+          <p class="privacy">照片只在你的裝置上分析<br/>不會上傳到任何伺服器</p>
+        </div>
+        <input type="file" id="fileInput" accept="image/*" class="hidden" />
+        <div class="backup" id="backupRow">
+          <span>沒有鏡頭？備援方式：</span>
+          <button id="uploadBtn" type="button">上傳照片</button>
+          <button id="manualBtn" type="button">手動選特徵</button>
+        </div>
+      </div>
+
+      <!-- manual -->
+      <div id="manualPane" class="hidden">
+        <div id="manualGroups"></div>
+        <div class="err" id="errManual"></div>
+        <div style="height:12px"></div>
+        <button class="btn btn-primary" id="manualGo">依所選特徵判讀 →</button>
+        <div style="height:10px"></div>
+        <button class="btn btn-ghost" id="backCamBtn">← 回到鏡頭看面相</button>
+      </div>
+
+      <div class="btn-row equal">
+        <button class="btn btn-ghost" id="backStep1">← 改資料</button>
+        <button class="btn btn-ghost hidden" id="retakeBtn">重新開鏡頭拍</button>
+      </div>
+    </div>
+
+    <!-- supplement after photo -->
+    <div class="card hidden" id="supplementCard">
+      <h2>補充觀察（選填）</h2>
+      <p class="hint">耳朵與氣色照片較難判讀，補上這兩項，結果會更完整。不選也可以直接看結果。</p>
+      <div class="field-label">耳朵</div>
+      <div class="chips" id="earChips">
+        <button class="chip" data-v="92">垂珠厚實</button>
+        <button class="chip" data-v="76">大小適中</button>
+        <button class="chip" data-v="62">招風耳</button>
+        <button class="chip" data-v="58">薄而小</button>
+      </div>
+      <div class="field-label">今日氣色</div>
+      <div class="chips" id="complexionChips">
+        <button class="chip" data-v="93">紅潤明亮</button>
+        <button class="chip" data-v="76">普通</button>
+        <button class="chip" data-v="56">暗沉疲憊</button>
+      </div>
+      <div style="height:14px"></div>
+      <button class="btn btn-gold" id="supplementGo">掐指一算，看命盤 →</button>
+    </div>
+  </section>
+
+  <!-- ============ STEP 3 ============ -->
+  <section class="panel" id="panel3">
+    <div class="card result-head">
+      <svg class="compass-deco" viewBox="0 0 240 240" aria-hidden="true">
+        <g fill="none" stroke="#f2c14e">
+          <circle cx="120" cy="120" r="112" stroke-width="1.6"/>
+          <circle cx="120" cy="120" r="96" stroke-width="7" stroke-dasharray="3 12.1"/>
+          <circle cx="120" cy="120" r="80" stroke-width="1.4"/>
+          <circle cx="120" cy="120" r="58" stroke-width="10" stroke-dasharray="40 5.6"/>
+          <circle cx="120" cy="120" r="40" stroke-width="1.4"/>
+          <path d="M120 8 V232 M8 120 H232 M41 41 L199 199 M199 41 L41 199" stroke-width="1"/>
+        </g>
+        <circle cx="120" cy="120" r="7" fill="#f2c14e"/>
+      </svg>
+      <div class="teller-row">
+        <div class="teller small act-happy" data-teller aria-hidden="true"></div>
+        <div class="say">
+          <span class="say-name">福伯相士</span>
+          <p class="say-text">算好了，來看看你的命盤。</p>
+          <span class="think-dots"><i></i><i></i><i></i></span>
+        </div>
+      </div>
+      <div class="who" id="whoLine"></div>
+      <div class="stamp-wrap">
+        <div class="stamp" id="gradeStamp"><span class="g" id="gradeText">吉</span><span class="s">面相總評</span></div>
+        <div class="score-ring">
+          <svg width="118" height="118" viewBox="0 0 118 118">
+            <circle cx="59" cy="59" r="50" fill="none" stroke="var(--chip)" stroke-width="11"/>
+            <circle id="ringFill" cx="59" cy="59" r="50" fill="none" stroke="var(--gold)" stroke-width="11"
+              stroke-linecap="round" stroke-dasharray="314.2" stroke-dashoffset="314.2"/>
+          </svg>
+          <div class="num"><b id="totalScore">–</b><span>綜合運勢分</span></div>
+        </div>
+      </div>
+      <div class="tags" id="tagRow"></div>
+      <p class="verdict" id="verdictText"></p>
+    </div>
+
+    <div class="card">
+      <h2>五大運勢</h2>
+      <p class="hint">事業、財運、感情、健康、貴人緣，依對應宮位加權計算。</p>
+      <div id="fiveBars"></div>
+    </div>
+
+    <div class="card">
+      <h2>三停論運</h2>
+      <p class="hint">上停主早年、中停主中年、下停主晚年；你目前年齡所在的一停為「當運」，權重最高。</p>
+      <div class="ting" id="tingRow"></div>
+      <p class="ting-note" id="tingNote"></p>
+    </div>
+
+    <div class="card">
+      <h2>五官詳解</h2>
+      <p class="hint">耳為採聽官、眉為保壽官、眼為監察官、鼻為審辨官、口為出納官。</p>
+      <div id="organList"></div>
+    </div>
+
+    <div class="card">
+      <h2>十二宮逐項</h2>
+      <p class="hint">面部十二個宮位各主一項人生課題，逐宮判讀如下。</p>
+      <div class="palaces" id="palaceGrid"></div>
+    </div>
+
+    <div class="card">
+      <h2 id="yearTitle">今年生肖運勢</h2>
+      <p class="hint" id="yearHint"></p>
+      <p class="verdict" id="yearText" style="margin-top:0"></p>
+      <div class="lucky" id="luckyRow"></div>
+    </div>
+
+    <div class="card">
+      <h2>相士叮嚀</h2>
+      <p class="hint">相由心生，運勢三分天定、七分靠自己調整。</p>
+      <ul class="advice" id="adviceList"></ul>
+    </div>
+
+    <button class="btn btn-gold" id="downloadBtn">下載命盤圖卡</button>
+    <div class="btn-row">
+      <button class="btn btn-ghost" id="againBtn">重新開鏡頭測一次</button>
+      <button class="btn btn-ghost" id="editBtn">修改基本資料</button>
+    </div>
+    <p class="disclaimer">
+      本工具依傳統面相學（三停、五官、十二宮）整理判讀，僅供娛樂與自我探索參考，
+      不是科學預測，也不能取代醫療、財務或人生重大決策的專業意見。<br/>
+      資料參考：<a href="https://uptogo.com.tw/%e5%91%bd%e7%90%86/%e9%9d%a2%e7%9b%b8/%e7%9c%8b%e9%9d%a2%e7%9b%b8%e7%9a%84%e5%8f%ab%e4%bb%80%e9%ba%86%ef%bc%9f/" target="_blank" rel="noopener">面相五官吉凶整理</a>・
+      <a href="https://sixlines.day/zh-TW/blog/face-reader-twelve-palaces" target="_blank" rel="noopener">十二宮位置與判讀</a>
+    </p>
+  </section>
+</div>
+
+<script>
+"use strict";
+/* ================= 資料 ================= */
+var NOW_YEAR = new Date().getFullYear();
+var ZODIACS = [
+  {n:"鼠",e:"水"},{n:"牛",e:"土"},{n:"虎",e:"木"},{n:"兔",e:"木"},
+  {n:"龍",e:"土"},{n:"蛇",e:"火"},{n:"馬",e:"火"},{n:"羊",e:"土"},
+  {n:"猴",e:"金"},{n:"雞",e:"金"},{n:"狗",e:"土"},{n:"豬",e:"水"}
+];
+var STEMS = "甲乙丙丁戊己庚辛壬癸";
+function zodiacOfYear(y){ return ((y - 4) % 12 + 12) % 12; }
+function ganzhiOfYear(y){ return STEMS[((y - 4) % 10 + 10) % 10] + ZODIACS[zodiacOfYear(y)].n; }
+/* 生肖關係：以當年生肖為太歲 */
+var LIU_HE = {0:1,1:0,2:11,11:2,3:10,10:3,4:9,9:4,5:8,8:5,6:7,7:6};
+var SAN_HE = [[8,0,4],[2,6,10],[5,9,1],[11,3,7]];
+var LIU_HAI = {0:7,7:0,1:6,6:1,2:5,5:2,3:4,4:3,8:11,11:8,9:10,10:9};
+var LIU_PO  = {0:9,9:0,1:4,4:1,2:11,11:2,3:6,6:3,5:8,8:5,7:10,10:7};
+var ZI_XING = {4:1,6:1,9:1,11:1};
+function zodiacRelation(mine, yearZ){
+  if (mine === yearZ) return {key:"值太歲", delta:-4, hot:true,
+    text:"今年正是你的本命年，值太歲之年宜守不宜攻：重大決定多留一點緩衝，行事低調穩健，反而能把變動化為轉機。傳統上穿戴紅色小物有安太歲、添喜氣的寓意。"};
+  if ((mine + 6) % 12 === yearZ) return {key:"沖太歲", delta:-6, hot:true,
+    text:"你的生肖與今年太歲相沖，流年變動感較明顯，工作與住處可能有調整機會。沖不全是壞事——它也主「動」，主動求變、旅行進修、換個環境，往往比原地硬撐更順；只是簽約與投資要多核對細節。"};
+  if (LIU_HE[mine] === yearZ) return {key:"六合太歲", delta:7, cool:true,
+    text:"你的生肖與今年太歲六合，是貴人運特別旺的一年：容易遇到願意拉你一把的人，合作、合夥、感情都容易有好消息，適合主動拓展人脈與嘗試新計畫。"};
+  for (var i=0;i<SAN_HE.length;i++){
+    if (SAN_HE[i].indexOf(mine) >= 0 && SAN_HE[i].indexOf(yearZ) >= 0)
+      return {key:"三合太歲", delta:6, cool:true,
+        text:"你的生肖與今年太歲三合，整體氣場相生相助，事業與財運都有順勢而為的機會。適合把醞釀已久的計畫推上檯面，團隊合作尤其有利。"};
+  }
+  if (LIU_HAI[mine] === yearZ) return {key:"害太歲", delta:-3, hot:true,
+    text:"今年與太歲相害，多主口舌與小人是非，宜謹言慎行：重要溝通留下文字紀錄，少捲入他人紛爭，健康上注意腸胃與睡眠，低調行事即可化解大半。"};
+  if (LIU_PO[mine] === yearZ) return {key:"破太歲", delta:-3, hot:true,
+    text:"今年與太歲相破，容易有計畫被打亂、錢財小破的狀況。建議預留備用金、重要物品備份，凡事留 Plan B；破而後立，舊的不去新的不來。"};
+  if (ZI_XING[mine] && mine === yearZ) return {key:"刑太歲", delta:-4, hot:true, text:"今年自刑，宜避免鑽牛角尖。"};
+  return {key:"太歲無犯", delta:2, cool:false,
+    text:"你的生肖今年與太歲無沖無害，流年平穩，是「靠自己累積」的一年：運勢不靠外力加持，你的面相格局與努力程度，就是今年成績的主要變數。"};
+}
+/* 五行相生相剋 */
+var SHENG = {木:"火",火:"土",土:"金",金:"水",水:"木"};
+var KE    = {木:"土",土:"水",水:"火",火:"金",金:"木"};
+var ELEMENT_INFO = {
+  "金":{color:"白色・金色", hex:"#e8e4da", dir:"西方", num:"4・9"},
+  "木":{color:"青綠色", hex:"#3d9b6e", dir:"東方", num:"3・8"},
+  "水":{color:"黑色・深藍", hex:"#2b4a7a", dir:"北方", num:"1・6"},
+  "火":{color:"紅色・紫色", hex:"#c93a26", dir:"南方", num:"2・7"},
+  "土":{color:"黃色・大地色", hex:"#d9a441", dir:"中央・西南", num:"5・0"}
+};
+
+/* 手動特徵選項：每組對應一個量測分數鍵 */
+var MANUAL_GROUPS = [
+  {key:"faceShape", label:"臉型", options:[
+    {t:"方正厚實（土形）", v:88, shape:"土"}, {t:"圓潤飽滿（水形）", v:86, shape:"水"},
+    {t:"修長清瘦（木形）", v:80, shape:"木"}, {t:"上寬下尖（火形）", v:78, shape:"火"},
+    {t:"下寬上窄（金形）", v:82, shape:"金"}]},
+  {key:"forehead", label:"額頭（上停・官祿宮）", options:[
+    {t:"高廣飽滿、光亮", v:93}, {t:"大小適中", v:78}, {t:"低窄或凹陷", v:58}]},
+  {key:"brow", label:"眉毛（保壽官・兄弟宮）", options:[
+    {t:"濃黑順生、長過眼睛", v:92}, {t:"清秀適中", v:80},
+    {t:"稀疏雜亂", v:60}, {t:"斷眉或眉壓眼", v:55}]},
+  {key:"eye", label:"眼睛（監察官）", options:[
+    {t:"黑白分明、炯炯有神", v:94}, {t:"溫和適中", v:79},
+    {t:"水汪汪桃花眼", v:84}, {t:"眼神較散、常疲倦", v:57}]},
+  {key:"nose", label:"鼻子（審辨官・財帛宮）", options:[
+    {t:"挺直、準頭圓、鼻翼飽滿", v:94}, {t:"大小適中", v:79},
+    {t:"鼻孔明顯外露", v:58}, {t:"鷹鉤鼻或鼻樑起節", v:64}]},
+  {key:"mouth", label:"嘴唇（出納官）", options:[
+    {t:"紅潤飽滿、嘴角上揚", v:92}, {t:"大小適中", v:78},
+    {t:"嘴唇偏薄", v:66}, {t:"嘴角下垂、唇色暗", v:56}]},
+  {key:"ear", label:"耳朵（採聽官）", options:[
+    {t:"垂珠厚實、貼腦", v:92}, {t:"大小適中", v:77},
+    {t:"招風耳", v:63}, {t:"薄而小、無耳垂", v:58}]},
+  {key:"chin", label:"下巴（下停・地閣）", options:[
+    {t:"圓潤厚實", v:92}, {t:"大小適中", v:78}, {t:"尖削無肉", v:59}]},
+  {key:"complexion", label:"今日氣色", options:[
+    {t:"紅潤明亮", v:93}, {t:"普通", v:76}, {t:"暗沉疲憊", v:55}]}
+];
+
+/* ================= 狀態 ================= */
+var profile = { gender:null, birthYear:null, age:null, zodiac:null, zodiacTouched:false };
+var metrics = null;          /* 量測分數物件 */
+var faceShapeElement = null; /* 五行臉型 */
+var photoDataURL = null;     /* 分析用照片（僅本機） */
+var supplement = { ear:null, complexion:null };
+
+function $(id){ return document.getElementById(id); }
+function clamp(v, lo, hi){ return Math.max(lo, Math.min(hi, v)); }
+function avg(){ var s=0,n=0; for(var i=0;i<arguments.length;i++){ if(arguments[i]!=null){s+=arguments[i];n++;} } return n? s/n : 70; }
+
+/* ================= 聲音 ================= */
+var soundOn = true, audioCtx = null;
+var ICON_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>';
+var ICON_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><line x1="16" y1="9" x2="22" y2="15"/><line x1="22" y1="9" x2="16" y2="15"/></svg>';
+function renderSoundBtn(){ $("soundBtn").innerHTML = soundOn ? ICON_ON : ICON_OFF; $("soundBtn").setAttribute("aria-pressed", soundOn); }
+$("soundBtn").addEventListener("click", function(){ soundOn = !soundOn; renderSoundBtn(); if (soundOn) chime(880, .12, .05); });
+renderSoundBtn();
+/* ================= 福伯相士：原創角色與思考動畫 ================= */
+var REDUCED_MOTION = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var TELLER_SVG =
+'<svg viewBox="0 0 200 200" aria-hidden="true">' +
+'<g class="t-all">' +
+  /* 摺扇（左手） */
+  '<g class="t-fan">' +
+    '<path d="M42 140 L14 102 Q42 72 72 100 Z" fill="#d94f35"/>' +
+    '<path d="M42 140 L22 104 Q42 82 64 102 Z" fill="#e8704f"/>' +
+    '<g stroke="#f2c14e" stroke-width="2" stroke-linecap="round">' +
+      '<path d="M42 140 L20 102"/><path d="M42 140 L32 90"/><path d="M42 140 L46 86"/><path d="M42 140 L60 94"/>' +
+    '</g>' +
+    '<path d="M14 102 Q42 72 72 100" fill="none" stroke="#f2c14e" stroke-width="3.4" stroke-linecap="round"/>' +
+    '<circle cx="43" cy="96" r="5" fill="#f2c14e"/>' +
+  '</g>' +
+  /* 長袍 */
+  '<path d="M34 200 C40 156 62 136 100 136 C138 136 160 156 166 200 Z" fill="#17685c"/>' +
+  '<path d="M34 200 C40 156 62 136 100 136 L100 200 Z" fill="#1f7a6d"/>' +
+  '<path d="M80 136 L100 170 L120 136 L111 132 L100 152 L89 132 Z" fill="#fdf3dd"/>' +
+  '<path d="M80 136 L100 170 L120 136" fill="none" stroke="#f2c14e" stroke-width="3" stroke-linejoin="round"/>' +
+  '<rect x="88" y="116" width="24" height="24" rx="8" fill="#f2c294"/>' +
+  /* 羅盤胸飾 */
+  '<circle cx="100" cy="184" r="12" fill="#0d2b33" stroke="#f2c14e" stroke-width="2.6"/>' +
+  '<path d="M100 175 L103.4 184 L100 193 L96.6 184 Z" fill="#d94f35"/>' +
+  '<path d="M91 184 H109" stroke="#f2c14e" stroke-width="1.6"/>' +
+  '<circle cx="100" cy="184" r="2.2" fill="#fdf3dd"/>' +
+  /* 左臂 */
+  '<g class="t-arm-l"><path d="M68 152 Q52 146 43 140" fill="none" stroke="#17685c" stroke-width="17" stroke-linecap="round"/>' +
+  '<circle cx="42" cy="139" r="9" fill="#ffd9b0" stroke="#e0aa76" stroke-width="1.4"/></g>' +
+  /* 頭 */
+  '<g class="t-head">' +
+    '<circle cx="62" cy="86" r="9" fill="#ffd9b0"/><circle cx="138" cy="86" r="9" fill="#ffd9b0"/>' +
+    '<ellipse cx="100" cy="80" rx="38" ry="41" fill="#ffd9b0"/>' +
+    /* 長鬚 */
+    '<g class="t-beard">' +
+      '<path d="M63 86 C61 126 78 157 100 172 C122 157 139 126 137 86 C129 104 116 113 100 113 C84 113 71 104 63 86 Z" fill="#f6f0e2" stroke="#ddd2bd" stroke-width="1.6"/>' +
+      '<g fill="none" stroke="#ddd2bd" stroke-width="2" stroke-linecap="round">' +
+        '<path d="M81 117 Q83 141 93 159"/><path d="M100 119 V163"/><path d="M119 117 Q117 141 107 159"/>' +
+      '</g>' +
+    '</g>' +
+    '<ellipse cx="69" cy="97" rx="7" ry="4.4" fill="#f2a18c" opacity=".5"/>' +
+    '<ellipse cx="131" cy="97" rx="7" ry="4.4" fill="#f2a18c" opacity=".5"/>' +
+    '<path d="M92 105 Q100 111.5 108 105" fill="none" stroke="#b8543e" stroke-width="3" stroke-linecap="round"/>' +
+    '<path d="M100 86 Q97 95 100 98.4 Q103 99.4 105 97.6" fill="none" stroke="#d99a68" stroke-width="2.4" stroke-linecap="round"/>' +
+    /* 白髮與髮髻 */
+    '<path d="M62 76 Q57 33 100 31 Q143 33 138 76 Q133 49 117 43 Q100 54 83 43 Q67 49 62 76 Z" fill="#f1ead9" stroke="#ddd2bd" stroke-width="1.4"/>' +
+    '<circle cx="100" cy="29" r="13" fill="#f1ead9" stroke="#ddd2bd" stroke-width="1.4"/>' +
+    '<path d="M83 25 H117" stroke="#c98a1d" stroke-width="3.4" stroke-linecap="round"/>' +
+    '<circle cx="119" cy="25" r="4.4" fill="#c93a26"/>' +
+    /* 白眉 */
+    '<path d="M69 67 Q82 60 95 65" fill="none" stroke="#f7f2e6" stroke-width="6.4" stroke-linecap="round"/>' +
+    '<path d="M105 65 Q118 60 131 67" fill="none" stroke="#f7f2e6" stroke-width="6.4" stroke-linecap="round"/>' +
+    /* 眼睛（瞳孔跟隨＋眨眼） */
+    '<g class="t-eye"><ellipse cx="83" cy="82" rx="7.4" ry="5.2" fill="#fff"/>' +
+      '<g class="t-pupil"><circle cx="83" cy="82" r="3.2" fill="#2b2620"/><circle cx="84.2" cy="80.8" r="1.05" fill="#fff"/></g></g>' +
+    '<g class="t-eye"><ellipse cx="117" cy="82" rx="7.4" ry="5.2" fill="#fff"/>' +
+      '<g class="t-pupil"><circle cx="117" cy="82" r="3.2" fill="#2b2620"/><circle cx="118.2" cy="80.8" r="1.05" fill="#fff"/></g></g>' +
+    /* 圓眼鏡 */
+    '<g fill="rgba(255,255,255,.13)" stroke="#33302a" stroke-width="3.2">' +
+      '<circle cx="83" cy="82" r="16"/><circle cx="117" cy="82" r="16"/>' +
+    '</g>' +
+    '<path d="M99 79 Q100 75.6 101 79 M67 79 L61 76 M133 79 L139 76" fill="none" stroke="#33302a" stroke-width="3" stroke-linecap="round"/>' +
+  '</g>' +
+  /* 右臂：捋鬚／掐指 */
+  '<g class="t-arm-r">' +
+    '<path d="M134 152 Q149 144 156 131" fill="none" stroke="#17685c" stroke-width="17" stroke-linecap="round"/>' +
+    '<circle cx="158" cy="127" r="10" fill="#ffd9b0" stroke="#e0aa76" stroke-width="1.4"/>' +
+    '<g fill="#ffd9b0" stroke="#e0aa76" stroke-width="1.2">' +
+      '<circle class="t-finger f1" cx="150" cy="117" r="4.3"/>' +
+      '<circle class="t-finger f2" cx="157" cy="114" r="4.3"/>' +
+      '<circle class="t-finger f3" cx="164" cy="116" r="4.3"/>' +
+      '<circle class="t-finger f4" cx="169" cy="122" r="4.1"/>' +
+      '<circle cx="149" cy="130" r="4.1"/>' +
+    '</g>' +
+  '</g>' +
+'</g></svg>';
+document.querySelectorAll("[data-teller]").forEach(function(el){ el.innerHTML = TELLER_SVG; });
+
+var sayTimers = [];
+function doSay(text, act, caption){
+  document.querySelectorAll(".teller").forEach(function(el){
+    el.className = el.className.replace(/\bact-\w+/g, "").trim() + " act-" + (act || "fan");
+  });
+  document.querySelectorAll(".say").forEach(function(box){
+    box.classList.toggle("thinking", act === "think" || act === "count");
+    var t = box.querySelector(".say-text");
+    if (!t || t.textContent === text) return;
+    if (REDUCED_MOTION){ t.textContent = text; return; }
+    t.classList.add("swap");
+    setTimeout(function(){ t.textContent = text; t.classList.remove("swap"); }, 170);
+  });
+  var cap = document.getElementById("stageCaption");
+  if (cap){
+    if (caption){ cap.textContent = text; cap.classList.remove("hidden"); }
+    else if (caption === false){ cap.classList.add("hidden"); }
+  }
+}
+function say(text, act, caption){
+  sayTimers.forEach(clearTimeout); sayTimers = [];
+  doSay(text, act, caption);
+}
+function saySeq(lines, interval, caption){
+  sayTimers.forEach(clearTimeout); sayTimers = [];
+  lines.forEach(function(line, i){
+    sayTimers.push(setTimeout(function(){ doSay(line.t, line.act, caption); }, i * (interval || 1050)));
+  });
+}
+function spawnConfetti(){
+  if (REDUCED_MOTION) return;
+  var host = document.querySelector(".result-head");
+  if (!host) return;
+  var colors = ["#f2c14e", "#d94f35", "#3ec9b2", "#fdf3dd"];
+  for (var i = 0; i < 26; i++){
+    var s = document.createElement("span");
+    s.className = "confetti";
+    s.style.left = (4 + Math.random() * 92) + "%";
+    s.style.background = colors[i % colors.length];
+    s.style.animationDelay = (Math.random() * .7) + "s";
+    if (i % 3 === 0){ s.style.borderRadius = "50%"; s.style.width = "8px"; s.style.height = "8px"; }
+    host.appendChild(s);
+    (function(el){ setTimeout(function(){ el.remove(); }, 3400); })(s);
+  }
+}
+/* 眼睛跟隨游標／手指 */
+if (!REDUCED_MOTION){
+  var pupilRaf = null;
+  document.addEventListener("pointermove", function(e){
+    if (pupilRaf) return;
+    pupilRaf = requestAnimationFrame(function(){
+      pupilRaf = null;
+      var first = document.querySelector(".teller");
+      if (!first) return;
+      var r = first.getBoundingClientRect();
+      var dx = clamp((e.clientX - (r.left + r.width / 2)) / (window.innerWidth / 2), -1, 1);
+      var dy = clamp((e.clientY - (r.top + r.height / 2)) / (window.innerHeight / 2), -1, 1);
+      document.querySelectorAll(".t-pupil").forEach(function(p){
+        p.setAttribute("transform", "translate(" + (dx * 2.6).toFixed(2) + " " + (dy * 2).toFixed(2) + ")");
+      });
+    });
+  }, { passive: true });
+}
+
+function chime(freq, dur, vol, delay){
+  if (!soundOn) return;
+  try{
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    var t = audioCtx.currentTime + (delay || 0);
+    var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(vol || .08, t + .02);
+    g.gain.exponentialRampToValueAtTime(.0001, t + (dur || .5));
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t); o.stop(t + (dur || .5) + .05);
+  }catch(e){}
+}
+function revealSound(){ chime(392,.9,.10,0); chime(587,.9,.07,.14); chime(784,1.2,.06,.28); }
+
+/* ================= 步驟切換 ================= */
+function goStep(n){
+  [1,2,3].forEach(function(i){
+    $("panel"+i).classList.toggle("on", i===n);
+    var d = $("dot"+i);
+    d.classList.toggle("on", i===n);
+    d.classList.toggle("done", i<n);
+  });
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+/* ================= STEP 1 ================= */
+var yearSel = $("birthYear");
+(function(){
+  var opt0 = document.createElement("option");
+  opt0.value = ""; opt0.textContent = "選擇出生年";
+  yearSel.appendChild(opt0);
+  for (var y = NOW_YEAR; y >= NOW_YEAR - 95; y--){
+    var o = document.createElement("option");
+    o.value = y;
+    o.textContent = y + " 年（屬" + ZODIACS[zodiacOfYear(y)].n + "）";
+    yearSel.appendChild(o);
+  }
+})();
+var zGrid = $("zodiacGrid");
+ZODIACS.forEach(function(z, i){
+  var b = document.createElement("button");
+  b.className = "zbtn"; b.type = "button";
+  b.innerHTML = '<span class="z">' + z.n + '</span><span class="e">五行屬' + z.e + '</span>';
+  b.addEventListener("click", function(){
+    profile.zodiac = i; profile.zodiacTouched = true;
+    syncZodiacUI();
+    $("zodiacAuto").textContent = "";
+    chime(660,.15,.04);
+  });
+  zGrid.appendChild(b);
+});
+function syncZodiacUI(){
+  Array.prototype.forEach.call(zGrid.children, function(b, i){
+    b.classList.toggle("on", profile.zodiac === i);
+  });
+}
+$("genderChips").addEventListener("click", function(e){
+  var b = e.target.closest(".chip"); if (!b) return;
+  profile.gender = b.dataset.g;
+  Array.prototype.forEach.call(this.children, function(c){ c.classList.toggle("on", c === b); });
+  chime(660,.15,.04);
+});
+yearSel.addEventListener("change", function(){
+  if (!this.value) return;
+  profile.birthYear = parseInt(this.value, 10);
+  profile.age = NOW_YEAR - profile.birthYear;
+  $("ageInput").value = profile.age;
+  $("ageAuto").textContent = "（依出生年推算）";
+  if (!profile.zodiacTouched){
+    profile.zodiac = zodiacOfYear(profile.birthYear);
+    syncZodiacUI();
+    $("zodiacAuto").textContent = "（依出生年自動帶出，可更改）";
+  }
+});
+$("ageInput").addEventListener("input", function(){
+  var v = parseInt(this.value, 10);
+  profile.age = isNaN(v) ? null : v;
+  if (profile.age != null && profile.age >= 0 && profile.age <= 120){
+    profile.birthYear = NOW_YEAR - profile.age;
+    yearSel.value = String(profile.birthYear);
+    $("ageAuto").textContent = "";
+    if (!profile.zodiacTouched){
+      profile.zodiac = zodiacOfYear(profile.birthYear);
+      syncZodiacUI();
+      $("zodiacAuto").textContent = "（依年齡推算，可更改）";
+    }
+  }
+});
+$("toStep2").addEventListener("click", function(){
+  var err = $("err1"), msgs = [];
+  if (!profile.gender) msgs.push("請選擇性別");
+  if (profile.age == null || profile.age < 1 || profile.age > 120) msgs.push("請填出生年或年齡");
+  if (profile.zodiac == null) msgs.push("請選擇生肖");
+  if (msgs.length){
+    err.textContent = "⚠ " + msgs.join("、") + "，資料齊全判讀才完整。";
+    err.classList.add("show");
+    return;
+  }
+  err.classList.remove("show");
+  chime(523,.25,.05); chime(784,.3,.05,.1);
+  goStep(2);
+  if (!photoDataURL && currentTab === "camera" && !camStream) startCamera();
+});
+$("backStep1").addEventListener("click", function(){ stopCamera(); goStep(1); say("資料改好，再按開啟鏡頭，老夫重新瞧。", "fan", false); });
+$("editBtn").addEventListener("click", function(){ goStep(1); });
+$("againBtn").addEventListener("click", function(){
+  metrics = null; photoDataURL = null;
+  supplement = { ear:null, complexion:null };
+  document.querySelectorAll("#earChips .chip, #complexionChips .chip").forEach(function(c){ c.classList.remove("on"); });
+  resetPhotoUI();
+  goStep(2);
+  startCamera();
+});
+</script>
+
+<script>
+"use strict";
+/* ================= STEP 2：鏡頭為主，備援為輔 ================= */
+var currentTab = "camera";
+var autoCapture = true;
+function showManualPane(){
+  currentTab = "manual";
+  stopCamera();
+  $("manualPane").classList.remove("hidden");
+  $("photoPane").classList.add("hidden");
+  say("不開鏡頭也行。把你的特徵逐項選給老夫聽。", "think", false);
+  chime(660,.12,.035);
+}
+function showCameraPane(){
+  currentTab = "camera";
+  $("manualPane").classList.add("hidden");
+  $("photoPane").classList.remove("hidden");
+  if (!photoDataURL && !camStream) startCamera();
+  chime(660,.12,.035);
+}
+$("manualBtn").addEventListener("click", showManualPane);
+$("backCamBtn").addEventListener("click", showCameraPane);
+$("autoToggle").addEventListener("click", function(){
+  autoCapture = !autoCapture;
+  this.setAttribute("aria-pressed", autoCapture);
+  alignedSince = null;
+  $("alignFill").style.width = "0";
+  say(autoCapture ? "對準了老夫就自動擷取，你站穩就好。" : "好，對準後你自己按擷取。", "fan");
+  chime(660,.12,.035);
+});
+function setStageMsg(big, small){
+  var m = $("stageMsg");
+  m.innerHTML = '<span class="big">' + big + '</span>' + small;
+  m.classList.remove("hidden");
+}
+function showErr2(msg){
+  var e = $("err2");
+  if (msg){ e.textContent = "⚠ " + msg; e.classList.add("show"); }
+  else e.classList.remove("show");
+}
+
+/* ================= 鏡頭：即時預覽＋地標＋對齊引導 ================= */
+var camStream = null;
+var liveRunning = false, liveBusy = false, alignedSince = null, lastGuideKey = "";
+var ALIGN_HOLD_MS = 1200;
+function setGuide(key, msg, ok){
+  var pill = $("guidePill");
+  pill.textContent = msg;
+  pill.classList.toggle("ok", !!ok);
+  pill.classList.remove("hidden");
+  if (key !== lastGuideKey){
+    lastGuideKey = key;
+    if (key === "aligned") say("好，別動……老夫看仔細些。", "think");
+    else if (key === "noface") say("嗯？臉呢？正對鏡頭，讓老夫瞧瞧。", "fan");
+    else if (key === "far") say("再靠近一點，面相要看清楚才準。", "fan");
+    else if (key === "near") say("太近啦，稍微退後，整張臉入鏡。", "warn");
+  }
+}
+function stopCamera(){
+  liveRunning = false; liveBusy = false; alignedSince = null; lastGuideKey = "";
+  if (camStream){ camStream.getTracks().forEach(function(t){ t.stop(); }); camStream = null; }
+  $("camVideo").classList.add("hidden");
+  $("ovalGuide").classList.add("hidden");
+  $("ovalGuide").classList.remove("aligned");
+  $("shootBtn").classList.add("hidden");
+  $("guidePill").classList.add("hidden");
+  $("alignBar").classList.add("hidden");
+  $("alignFill").style.width = "0";
+  var ov = $("overlay");
+  ov.getContext("2d").clearRect(0, 0, ov.width, ov.height);
+}
+function startCamera(){
+  if (camStream || analyzing) return;
+  currentTab = "camera";
+  $("manualPane").classList.add("hidden");
+  $("photoPane").classList.remove("hidden");
+  showErr2(null);
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    setStageMsg("這個瀏覽器開不了鏡頭", "請改用下方「上傳照片」或「手動選特徵」備援方式。");
+    showErr2("瀏覽器不支援鏡頭（或不在安全連線環境）。可用上傳照片／手動選特徵繼續看相。");
+    $("camBtn").textContent = "重新開啟鏡頭";
+    say("鏡頭開不了莫慌，上傳照片老夫一樣看。", "warn", false);
+    return;
+  }
+  var btn = $("camBtn");
+  btn.disabled = true;
+  btn.textContent = "開啟鏡頭中…";
+  btn.classList.remove("hidden");
+  $("photoImg").classList.add("hidden");
+  setStageMsg("開啟鏡頭中…", "請允許相機權限，正面對鏡、臉部完整入鏡。");
+  say("來，鏡頭打開，讓老夫瞧瞧你的面相。", "fan", false);
+  loadFaceMesh().catch(function(){}); /* 預載即時偵測模組 */
+  navigator.mediaDevices.getUserMedia({ video:{ facingMode:"user", width:{ideal:960}, height:{ideal:1200} }, audio:false })
+    .then(function(stream){
+      camStream = stream;
+      var v = $("camVideo");
+      v.srcObject = stream;
+      v.classList.remove("hidden");
+      $("stageMsg").classList.add("hidden");
+      $("ovalGuide").classList.remove("hidden");
+      btn.disabled = false;
+      btn.textContent = "開啟鏡頭看面相";
+      btn.classList.add("hidden");
+      $("shootBtn").classList.remove("hidden");
+      $("shootBtn").textContent = "就這樣，開始看相";
+      setGuide("start", "把臉放進金色框框裡", false);
+      v.play();
+      startLive();
+    })
+    .catch(function(err){
+      btn.disabled = false;
+      btn.textContent = "重新開啟鏡頭";
+      btn.classList.remove("hidden");
+      var name = err && err.name;
+      var detail;
+      if (name === "NotAllowedError" || name === "SecurityError")
+        detail = "相機權限被拒絕。請在瀏覽器／手機設定中允許相機權限，再按「重新開啟鏡頭」；也可以改用下方上傳照片或手動選特徵。";
+      else if (name === "NotFoundError" || name === "OverconstrainedError")
+        detail = "找不到可用的鏡頭。請確認裝置有前鏡頭，或改用下方上傳照片／手動選特徵。";
+      else if (name === "NotReadableError")
+        detail = "鏡頭正被其他程式占用。請關閉其他使用鏡頭的 App 後，再按「重新開啟鏡頭」。";
+      else
+        detail = "鏡頭開啟失敗。請按「重新開啟鏡頭」再試，或改用下方上傳照片／手動選特徵。";
+      setStageMsg("鏡頭開不了", "別擔心，下面有備援方式，一樣能看相。");
+      showErr2(detail);
+      say("鏡頭開不了莫慌，允許權限再試，或上傳照片給老夫看。", "warn", false);
+    });
+}
+$("camBtn").addEventListener("click", startCamera);
+function capturePhoto(){
+  var v = $("camVideo");
+  if (!v.videoWidth || analyzing) return;
+  var c = document.createElement("canvas");
+  var scale = Math.min(1, 900 / v.videoWidth);
+  c.width = Math.round(v.videoWidth * scale);
+  c.height = Math.round(v.videoHeight * scale);
+  var ctx = c.getContext("2d");
+  ctx.translate(c.width, 0); ctx.scale(-1, 1); /* 自拍鏡像，與預覽一致 */
+  ctx.drawImage(v, 0, 0, c.width, c.height);
+  stopCamera();
+  chime(1046,.18,.07); chime(784,.3,.05,.1);
+  if (navigator.vibrate) navigator.vibrate(35);
+  analyzePhoto(c);
+}
+$("shootBtn").addEventListener("click", capturePhoto);
+
+/* 即時地標迴圈（節流，避免手機卡頓） */
+function startLive(){
+  if (liveRunning) return;
+  liveRunning = true;
+  loadFaceMesh().then(function(){
+    if (liveRunning) liveTick();
+  }).catch(function(){
+    if (!liveRunning) return;
+    setGuide("nodetect", "即時偵測載入失敗，可直接按擷取分析", false);
+    say("即時偵測沒載入，你對準框框直接按擷取就行。", "warn");
+  });
+}
+function liveTick(){
+  if (!liveRunning || !camStream) return;
+  var v = $("camVideo");
+  if (!v.videoWidth || liveBusy){
+    setTimeout(liveTick, 160);
+    return;
+  }
+  liveBusy = true;
+  var done = false;
+  var guard = setTimeout(function(){
+    if (done) return;
+    done = true; liveBusy = false;
+    if (liveRunning) setTimeout(liveTick, 200);
+  }, 2500);
+  faceMeshCallback = function(res){
+    if (done) return;
+    done = true; liveBusy = false;
+    clearTimeout(guard);
+    if (!liveRunning) return;
+    handleLive(res && res.multiFaceLandmarks && res.multiFaceLandmarks[0]);
+    if (liveRunning) setTimeout(liveTick, 130);
+  };
+  try{
+    faceMesh.send({ image: v }).catch(function(){
+      if (done) return;
+      done = true; liveBusy = false; clearTimeout(guard);
+      if (liveRunning) setTimeout(liveTick, 300);
+    });
+  }catch(e){
+    done = true; liveBusy = false; clearTimeout(guard);
+    if (liveRunning) setTimeout(liveTick, 300);
+  }
+}
+/* 顯示座標映射（object-fit:cover + 鏡像） */
+function displayMapper(iw, ih){
+  var stage = $("stage");
+  var W = stage.clientWidth, H = stage.clientHeight;
+  var s = Math.max(W / iw, H / ih);
+  var ox = (W - iw * s) / 2, oy = (H - ih * s) / 2;
+  return {
+    W: W, H: H,
+    pt: function(p){ return [W - (ox + p.x * iw * s), oy + p.y * ih * s]; }
+  };
+}
+function handleLive(lm){
+  var v = $("camVideo"), ov = $("overlay");
+  var map = displayMapper(v.videoWidth, v.videoHeight);
+  var dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (ov.width !== Math.round(map.W * dpr) || ov.height !== Math.round(map.H * dpr)){
+    ov.width = Math.round(map.W * dpr); ov.height = Math.round(map.H * dpr);
+  }
+  var ctx = ov.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, map.W, map.H);
+  var oval = $("ovalGuide");
+  if (!lm || lm.length < 400){
+    oval.classList.remove("aligned");
+    alignedSince = null;
+    $("alignBar").classList.add("hidden");
+    $("alignFill").style.width = "0";
+    $("shootBtn").textContent = "就這樣，開始看相";
+    setGuide("noface", "看不到臉，請正對鏡頭", false);
+    return;
+  }
+  /* 即時地標點（抽樣繪製） */
+  ctx.fillStyle = "rgba(242,193,78,.8)";
+  for (var i = 0; i < lm.length; i += 3){
+    var p = map.pt(lm[i]);
+    ctx.beginPath(); ctx.arc(p[0], p[1], 1.35, 0, 6.283); ctx.fill();
+  }
+  ctx.fillStyle = "#ff6a4d";
+  PALACE_POINTS.forEach(function(pp){
+    var q = map.pt(lm[pp.i]);
+    ctx.beginPath(); ctx.arc(q[0], q[1], 3, 0, 6.283); ctx.fill();
+  });
+  /* 臉框對齊判定（顯示座標比例） */
+  var idx = [10, 152, 234, 454, 54, 284, 172, 397];
+  var xs = [], ys = [];
+  idx.forEach(function(j){
+    var q = map.pt(lm[j]);
+    xs.push(q[0] / map.W); ys.push(q[1] / map.H);
+  });
+  var minX = Math.min.apply(null, xs), maxX = Math.max.apply(null, xs);
+  var minY = Math.min.apply(null, ys), maxY = Math.max.apply(null, ys);
+  var cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+  var fw = maxX - minX, fh = maxY - minY;
+  var key = null, msg = "";
+  if (fw < .30 || fh < .36){ key = "far"; msg = "再靠近一點，臉放進框框裡"; }
+  else if (fw > .68 || fh > .80){ key = "near"; msg = "太近了，稍微退後一點"; }
+  else if (cx < .39){ key = "right"; msg = "往右移一點，對準框框"; }
+  else if (cx > .61){ key = "left"; msg = "往左移一點，對準框框"; }
+  else if (cy < .34){ key = "down"; msg = "臉往下移一點"; }
+  else if (cy > .58){ key = "up"; msg = "臉往上移一點"; }
+
+  if (key){
+    oval.classList.remove("aligned");
+    alignedSince = null;
+    $("alignBar").classList.add("hidden");
+    $("alignFill").style.width = "0";
+    $("shootBtn").textContent = "就這樣，開始看相";
+    setGuide(key, msg, false);
+    return;
+  }
+  /* 對準：保持不動計時 */
+  oval.classList.add("aligned");
+  if (!alignedSince) alignedSince = Date.now();
+  var progress = clamp((Date.now() - alignedSince) / ALIGN_HOLD_MS, 0, 1);
+  $("alignBar").classList.remove("hidden");
+  $("alignFill").style.width = Math.round(progress * 100) + "%";
+  $("shootBtn").textContent = "對準了，開始看相";
+  setGuide("aligned", autoCapture ? "很好，保持不動，自動擷取中…" : "對準了！按下方按鈕開始看相", true);
+  if (autoCapture && progress >= 1){
+    alignedSince = null;
+    capturePhoto();
+  }
+}
+
+/* ================= 上傳 ================= */
+$("uploadBtn").addEventListener("click", function(){ $("fileInput").click(); });
+$("fileInput").addEventListener("change", function(){
+  var f = this.files && this.files[0];
+  this.value = "";
+  if (!f) return;
+  var url = URL.createObjectURL(f);
+  var img = new Image();
+  img.onload = function(){
+    var c = document.createElement("canvas");
+    var scale = Math.min(1, 900 / Math.max(img.naturalWidth, img.naturalHeight));
+    c.width = Math.round(img.naturalWidth * scale);
+    c.height = Math.round(img.naturalHeight * scale);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(url);
+    analyzePhoto(c);
+  };
+  img.onerror = function(){ showErr2("照片讀取失敗，請換一張試試。"); };
+  img.src = url;
+});
+$("retakeBtn").addEventListener("click", function(){ resetPhotoUI(); startCamera(); });
+function resetPhotoUI(){
+  photoDataURL = null; metrics = null;
+  $("photoImg").classList.add("hidden");
+  $("overlay").getContext("2d").clearRect(0,0,$("overlay").width,$("overlay").height);
+  $("supplementCard").classList.add("hidden");
+  $("retakeBtn").classList.add("hidden");
+  $("stageCaption").classList.add("hidden");
+  $("backupRow").classList.remove("hidden");
+  $("camBtn").classList.remove("hidden");
+  $("camBtn").textContent = "開啟鏡頭看面相";
+  showErr2(null);
+  setStageMsg("開啟鏡頭中…", "請允許相機權限，正面對鏡、臉部完整入鏡。");
+}
+
+/* ================= MediaPipe FaceMesh ================= */
+var faceMesh = null, faceMeshLoading = null, faceMeshCallback = null;
+function loadFaceMesh(){
+  if (faceMesh) return Promise.resolve(faceMesh);
+  if (faceMeshLoading) return faceMeshLoading;
+  faceMeshLoading = new Promise(function(resolve, reject){
+    var s = document.createElement("script");
+    s.src = "https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/face_mesh.js";
+    s.onload = function(){
+      try{
+        var fm = new FaceMesh({ locateFile: function(file){
+          return "https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/" + file;
+        }});
+        fm.setOptions({ maxNumFaces:1, refineLandmarks:true, minDetectionConfidence:.5, minTrackingConfidence:.5 });
+        fm.onResults(function(res){ if (faceMeshCallback) faceMeshCallback(res); });
+        fm.initialize().then(function(){ faceMesh = fm; resolve(fm); }).catch(reject);
+      }catch(e){ reject(e); }
+    };
+    s.onerror = reject;
+    document.head.appendChild(s);
+    setTimeout(function(){ if (!faceMesh) reject(new Error("timeout")); }, 25000);
+  });
+  return faceMeshLoading;
+}
+
+var analyzing = false;
+function analyzePhoto(canvas){
+  if (analyzing) return;
+  analyzing = true;
+  stopCamera(); /* 上傳照片時也停掉即時預覽迴圈，避免偵測回呼互相覆寫 */
+  showErr2(null);
+  photoDataURL = canvas.toDataURL("image/jpeg", .88);
+  var img = $("photoImg");
+  img.src = photoDataURL;
+  img.classList.remove("hidden");
+  $("stageMsg").classList.add("hidden");
+  $("ovalGuide").classList.add("hidden");
+  $("guidePill").classList.add("hidden");
+  $("alignBar").classList.add("hidden");
+  $("camBtn").classList.add("hidden");
+  $("shootBtn").classList.add("hidden");
+  $("backupRow").classList.add("hidden");
+  $("scanline").classList.add("go");
+  chime(440,.4,.04); chime(554,.4,.035,.18); chime(659,.5,.035,.36);
+  /* 相士思考：捋鬚 → 逐宮位 → 掐指 */
+  saySeq([
+    { t:"嗯……讓老夫仔細瞧瞧。", act:"think" },
+    { t:"三停比例，量一量……", act:"think" },
+    { t:"印堂、財帛、官祿，逐宮對照……", act:"count" },
+    { t:"掐指一算，今年的運勢……", act:"count" }
+  ], 980, true);
+
+  var started = Date.now();
+  loadFaceMesh().then(function(fm){
+    return new Promise(function(resolve){
+      faceMeshCallback = function(res){ resolve(res); };
+      fm.send({ image: canvas });
+    });
+  }).then(function(res){
+    var wait = Math.max(0, 3400 - (Date.now() - started));
+    setTimeout(function(){
+      analyzing = false;
+      $("scanline").classList.remove("go");
+      var lm = res && res.multiFaceLandmarks && res.multiFaceLandmarks[0];
+      if (!lm || lm.length < 400){
+        $("stageCaption").classList.add("hidden");
+        showErr2("沒有偵測到完整的臉。請重新開鏡頭，正對鏡頭、光線充足、臉部不要被遮住；也可以改用上傳照片或手動選特徵。");
+        $("retakeBtn").classList.remove("hidden");
+        $("backupRow").classList.remove("hidden");
+        say("哎呀，臉沒看清楚。再開鏡頭，正對著老夫一次。", "warn", false);
+        return;
+      }
+      metrics = metricsFromLandmarks(lm);
+      drawLandmarks(lm, canvas);
+      revealSound();
+      $("retakeBtn").classList.remove("hidden");
+      $("backupRow").classList.remove("hidden");
+      $("supplementCard").classList.remove("hidden");
+      /* 依實際量測講一句，再請補充 */
+      var m = metrics;
+      var remark;
+      if (m.yintang >= 86) remark = "印堂開闊，好！心胸開朗，運勢底盤穩。";
+      else if (m.nose >= 86) remark = "鼻準豐隆，財帛宮不錯，聚財的相。";
+      else if (m.forehead >= 86) remark = "額頭高廣，官祿宮有力，事業格局佳。";
+      else if (m.eye >= 86) remark = "眼神有光，監察官明亮，心地正直。";
+      else if (m.chin >= 86) remark = "地閣厚實，晚年福氣不薄。";
+      else if (m.symmetry >= 88) remark = "五官端正對稱，格局平穩耐看。";
+      else remark = "嗯……格局有它的味道，老夫再細算。";
+      saySeq([
+        { t: remark, act:"nod" },
+        { t:"再補耳朵與氣色，老夫看得更全。", act:"think" }
+      ], 1750, true);
+      setTimeout(function(){
+        $("stageCaption").classList.add("hidden");
+        $("supplementCard").scrollIntoView({ behavior: REDUCED_MOTION ? "auto" : "smooth", block:"center" });
+      }, 1900);
+    }, wait);
+  }).catch(function(){
+    analyzing = false;
+    $("scanline").classList.remove("go");
+    $("stageCaption").classList.add("hidden");
+    showErr2("臉部偵測模組載入失敗（網路問題）。請檢查網路後重新開鏡頭再試，或改用手動選特徵判讀。");
+    $("retakeBtn").classList.remove("hidden");
+    $("backupRow").classList.remove("hidden");
+    say("偵測模組沒載入，檢查網路再試，或手動選特徵給老夫。", "warn", false);
+  });
+}
+
+
+/* 地標點 + 宮位標示動畫 */
+var PALACE_POINTS = [
+  {i:9,   label:"命宮"}, {i:1,   label:"財帛宮"}, {i:105, label:"兄弟宮"},
+  {i:33,  label:"夫妻宮"}, {i:145, label:"男女宮"}, {i:168, label:"疾厄宮"},
+  {i:54,  label:"遷移宮"}, {i:172, label:"奴僕宮"}, {i:10,  label:"官祿宮"},
+  {i:159, label:"田宅宮"}, {i:66,  label:"福德宮"}, {i:103, label:"父母宮"}
+];
+function drawLandmarks(lm, srcCanvas){
+  var stage = $("stage"), ov = $("overlay");
+  var W = stage.clientWidth, H = stage.clientHeight;
+  ov.width = W * 2; ov.height = H * 2;
+  var ctx = ov.getContext("2d");
+  ctx.scale(2,2);
+  /* object-fit: cover 的座標映射 */
+  var iw = srcCanvas.width, ih = srcCanvas.height;
+  var s = Math.max(W / iw, H / ih);
+  var ox = (W - iw * s) / 2, oy = (H - ih * s) / 2;
+  function px(p){ return [ox + p.x * iw * s, oy + p.y * ih * s]; }
+  var t0 = performance.now(), DUR = 1600;
+  function frame(now){
+    var t = clamp((now - t0) / DUR, 0, 1);
+    ctx.clearRect(0,0,W,H);
+    var n = Math.floor(lm.length * t);
+    ctx.fillStyle = "rgba(246,196,83,.85)";
+    for (var i=0;i<n;i+=2){
+      var p = px(lm[i]);
+      ctx.beginPath(); ctx.arc(p[0], p[1], 1.4, 0, 6.283); ctx.fill();
+    }
+    /* 三停分隔線 */
+    if (t > .45){
+      var browY = px(lm[105])[1], noseY = px(lm[1])[1];
+      ctx.strokeStyle = "rgba(255,106,77,.9)"; ctx.lineWidth = 1.6; ctx.setLineDash([6,5]);
+      [browY, noseY].forEach(function(y){
+        ctx.beginPath(); ctx.moveTo(W*.08, y); ctx.lineTo(W*.92, y); ctx.stroke();
+      });
+      ctx.setLineDash([]);
+    }
+    /* 宮位標籤逐個出現 */
+    var shown = Math.floor(PALACE_POINTS.length * clamp((t-.35)/.65, 0, 1));
+    ctx.font = "700 11.5px 'Noto Sans TC', sans-serif";
+    for (var j=0;j<shown;j++){
+      var pp = PALACE_POINTS[j], q = px(lm[pp.i]);
+      ctx.fillStyle = "#c93a26";
+      ctx.beginPath(); ctx.arc(q[0], q[1], 3.4, 0, 6.283); ctx.fill();
+      ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.4; ctx.stroke();
+      var tw = ctx.measureText(pp.label).width;
+      var lx = clamp(q[0] + 7, 4, W - tw - 12), ly = clamp(q[1] - 8, 14, H - 6);
+      ctx.fillStyle = "rgba(28,16,8,.72)";
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(lx-4, ly-11, tw+8, 16, 5); else ctx.rect(lx-4, ly-11, tw+8, 16);
+      ctx.fill();
+      ctx.fillStyle = "#ffe9c9";
+      ctx.fillText(pp.label, lx, ly + 1);
+    }
+    if (t < 1) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ================= 地標量測 → 分數 ================= */
+function dist(a,b){ var dx=a.x-b.x, dy=a.y-b.y; return Math.sqrt(dx*dx+dy*dy); }
+/* 值落在 [lo,hi] 內得高分，偏離越多分越低 */
+function band(v, lo, hi, fall){
+  if (v >= lo && v <= hi) return 92 + 6 * (1 - Math.abs(v-(lo+hi)/2)/((hi-lo)/2 || 1));
+  var d = v < lo ? lo - v : v - hi;
+  return clamp(92 - d * (fall || 260), 42, 92);
+}
+function metricsFromLandmarks(lm){
+  function P(i){ return lm[i]; }
+  var topY = P(10).y, chinY = P(152).y;
+  var browY = (P(105).y + P(334).y) / 2;
+  var noseTipY = P(1).y;
+  var faceH = chinY - topY;
+  var faceW = dist(P(234), P(454));
+  var jawW = dist(P(172), P(397));
+  var templeW = dist(P(54), P(284));
+  var eyeWL = dist(P(33), P(133)), eyeWR = dist(P(263), P(362));
+  var eyeW = (eyeWL + eyeWR) / 2;
+  var eyeGap = dist(P(133), P(362));
+  var browLen = (dist(P(46), P(55)) + dist(P(276), P(285))) / 2;
+  var yintang = dist(P(55), P(285));
+  var noseW = dist(P(98), P(327));
+  var noseLen = noseTipY - P(168).y;
+  var mouthW = dist(P(61), P(291));
+  var lipT = Math.abs(P(17).y - P(0).y);
+  var mouthCornerLift = ((P(13).y - P(61).y) + (P(13).y - P(291).y)) / 2; /* 正=嘴角上揚 */
+  var eyeTailLift = ((P(133).y - P(33).y) + (P(362).y - P(263).y)) / 2;    /* 正=眼尾上揚 */
+  var eyeOpen = ((P(145).y - P(159).y) + (P(374).y - P(386).y)) / 2;
+  var browEyeGap = ((P(159).y - P(105).y) + (P(386).y - P(334).y)) / 2;
+  var philtrum = Math.abs(P(0).y - P(2).y);
+  var chinLen = chinY - P(17).y;
+  /* 對稱度：左右成對點到中線（鼻尖 x）的距離差 */
+  var midX = P(1).x;
+  var pairs = [[33,263],[133,362],[61,291],[234,454],[172,397],[98,327]];
+  var asym = 0;
+  pairs.forEach(function(pr){
+    asym += Math.abs(Math.abs(P(pr[0]).x - midX) - Math.abs(P(pr[1]).x - midX));
+  });
+  asym /= pairs.length;
+  var symmetry = clamp(96 - asym * 900, 45, 97);
+
+  /* 三停比例（理想各約 1/3） */
+  var up = (browY - topY) / faceH, mid = (noseTipY - browY) / faceH, low = (chinY - noseTipY) / faceH;
+
+  /* 五行臉型 */
+  var ratio = faceW / faceH, jawRatio = jawW / faceW, templeRatio = templeW / faceW;
+  var shape;
+  if (ratio < .74) shape = "木";
+  else if (templeRatio > .93 && jawRatio < .72) shape = "火";
+  else if (jawRatio > .86 && ratio > .84) shape = "土";
+  else if (jawRatio > .80) shape = "金";
+  else shape = "水";
+  faceShapeElement = shape;
+
+  var m = {
+    source: "photo",
+    symmetry: symmetry,
+    tingUp: band(up, .30, .37, 320),
+    tingMid: band(mid, .30, .37, 320),
+    tingLow: band(low, .28, .36, 320),
+    forehead: avg(band(up, .30, .38, 300), band(templeRatio, .82, .97, 300)),
+    brow: avg(band(browLen / eyeW, 1.0, 1.45, 120), band(browEyeGap / eyeW, .28, .62, 160)),
+    eye: avg(band(eyeOpen / eyeW, .26, .45, 220), band(eyeGap / eyeW, .85, 1.2, 130), band(eyeTailLift / eyeW, -.02, .22, 200)),
+    nose: avg(band(noseW / mouthW, .62, .92, 180), band(noseLen / faceH, .20, .30, 320), band(noseW / eyeW, .9, 1.35, 140)),
+    mouth: avg(band(mouthW / faceW, .34, .46, 320), band(lipT / mouthW, .16, .34, 220), band(mouthCornerLift / mouthW, -.02, .14, 300)),
+    chin: avg(band(chinLen / faceH, .13, .21, 420), band(jawRatio, .70, .90, 260)),
+    yintang: band(yintang / eyeW, .55, 1.05, 150),
+    shangen: avg(band(eyeGap / eyeW, .8, 1.15, 140), symmetry * .4 + 55),
+    temple: band(templeRatio, .80, .96, 300),
+    jaw: band(jawRatio, .70, .90, 260),
+    eyeTail: band(eyeTailLift / eyeW, -.03, .20, 200),
+    underEye: band(eyeOpen / eyeW, .24, .44, 220),
+    philtrum: band(philtrum / faceH, .035, .065, 900),
+    faceShape: avg(band(ratio, .76, .92, 300), symmetry),
+    ear: null, complexion: null,
+    raw: { up:up, mid:mid, low:low, ratio:ratio }
+  };
+  return m;
+}
+
+/* 補充觀察 */
+function chipGroup(id, key){
+  $(id).addEventListener("click", function(e){
+    var b = e.target.closest(".chip"); if (!b) return;
+    supplement[key] = parseInt(b.dataset.v, 10);
+    Array.prototype.forEach.call(this.children, function(c){ c.classList.toggle("on", c === b); });
+    chime(660,.12,.035);
+  });
+}
+chipGroup("earChips", "ear");
+chipGroup("complexionChips", "complexion");
+$("supplementGo").addEventListener("click", function(){
+  if (!metrics) return;
+  metrics.ear = supplement.ear;
+  metrics.complexion = supplement.complexion;
+  var btn = this;
+  btn.disabled = true; btn.textContent = "掐指一算中…";
+  saySeq([
+    { t:"嗯……耳朵氣色都入帳了。", act:"think" },
+    { t:"掐指一算，今年運勢出來了！", act:"count" }
+  ], 620, false);
+  setTimeout(function(){
+    btn.disabled = false; btn.textContent = "掐指一算，看命盤 →";
+    showResult();
+  }, REDUCED_MOTION ? 60 : 1250);
+});
+</script>
+
+<script>
+"use strict";
+/* ================= 手動選特徵 ================= */
+var manualSel = {};
+(function buildManual(){
+  var host = $("manualGroups");
+  MANUAL_GROUPS.forEach(function(g, gi){
+    var wrap = document.createElement("div");
+    wrap.className = "manual-group";
+    var label = document.createElement("div");
+    label.className = "field-label";
+    label.innerHTML = '<span class="no">' + (gi+1) + '</span>' + g.label;
+    wrap.appendChild(label);
+    var chips = document.createElement("div");
+    chips.className = "chips";
+    g.options.forEach(function(o){
+      var b = document.createElement("button");
+      b.className = "chip"; b.type = "button"; b.textContent = o.t;
+      b.addEventListener("click", function(){
+        manualSel[g.key] = o;
+        Array.prototype.forEach.call(chips.children, function(c){ c.classList.toggle("on", c === b); });
+        chime(660,.12,.035);
+      });
+      chips.appendChild(b);
+    });
+    wrap.appendChild(chips);
+    host.appendChild(wrap);
+  });
+})();
+$("manualGo").addEventListener("click", function(){
+  var missing = MANUAL_GROUPS.filter(function(g){ return !manualSel[g.key]; });
+  var err = $("errManual");
+  if (missing.length){
+    err.textContent = "⚠ 還有 " + missing.length + " 項未選（" + missing.map(function(g){return g.label.split("（")[0];}).join("、") + "），選完判讀才完整。";
+    err.classList.add("show");
+    return;
+  }
+  err.classList.remove("show");
+  var s = {};
+  MANUAL_GROUPS.forEach(function(g){ s[g.key] = manualSel[g.key].v; });
+  faceShapeElement = manualSel.faceShape.shape || "土";
+  photoDataURL = null;
+  metrics = {
+    source: "manual",
+    symmetry: 80,
+    tingUp: s.forehead, tingMid: avg(s.brow, s.eye, s.nose), tingLow: avg(s.mouth, s.chin),
+    forehead: s.forehead, brow: s.brow, eye: s.eye, nose: s.nose, mouth: s.mouth,
+    chin: s.chin, ear: s.ear, complexion: s.complexion,
+    yintang: avg(s.forehead, s.brow), shangen: avg(s.nose, s.eye),
+    temple: s.forehead, jaw: s.chin, eyeTail: s.eye, underEye: s.eye,
+    philtrum: avg(s.nose, s.mouth), faceShape: s.faceShape,
+    raw: null
+  };
+  var btn = $("manualGo");
+  btn.disabled = true; btn.textContent = "掐指一算中…";
+  saySeq([
+    { t:"嗯……特徵都記下了。", act:"think" },
+    { t:"掐指一算，命盤出來了！", act:"count" }
+  ], 620, false);
+  setTimeout(function(){
+    btn.disabled = false; btn.textContent = "依所選特徵判讀 →";
+    showResult();
+  }, REDUCED_MOTION ? 60 : 1250);
+});
+
+/* ================= 綜合判讀 ================= */
+function levelOf(score){
+  if (score >= 85) return {t:"吉", c:"var(--good)"};
+  if (score >= 72) return {t:"平穩", c:"var(--mid)"};
+  return {t:"留意", c:"var(--warn)"};
+}
+function pick(score, good, mid, low){ return score >= 85 ? good : (score >= 72 ? mid : low); }
+
+function composeResult(){
+  var m = metrics, p = profile;
+  var ear = m.ear != null ? m.ear : avg(m.symmetry, m.faceShape) - 4;       /* 照片推估 */
+  var complexion = m.complexion != null ? m.complexion : 76;
+  var earEstimated = m.ear == null;
+
+  /* 年齡 → 當運三停 */
+  var stage = p.age <= 30 ? 0 : (p.age <= 50 ? 1 : 2);
+  var tingScores = [m.tingUp, m.tingMid, m.tingLow];
+  var tingWeighted = tingScores[stage] * .5 + avg(tingScores[0], tingScores[1], tingScores[2]) * .5;
+
+  /* 性別傳統側重：男重鼻眉氣勢、女重眼唇氣色（傳統相法觀點，權重微調） */
+  var organWeighted;
+  if (p.gender === "男") organWeighted = m.nose*.24 + m.brow*.20 + m.eye*.22 + m.mouth*.16 + ear*.18;
+  else if (p.gender === "女") organWeighted = m.eye*.26 + m.mouth*.22 + m.nose*.20 + m.brow*.16 + ear*.16;
+  else organWeighted = avg(m.brow, m.eye, m.nose, m.mouth, ear);
+
+  /* 生肖 × 今年太歲 */
+  var yearZ = zodiacOfYear(NOW_YEAR);
+  var rel = zodiacRelation(p.zodiac, yearZ);
+  /* 臉型五行 × 生肖五行 */
+  var faceEl = faceShapeElement || "土";
+  var zodEl = ZODIACS[p.zodiac].e;
+  var elementDelta = 0, elementNote = "";
+  if (faceEl === zodEl){ elementDelta = 2; elementNote = "臉型五行與生肖五行同屬" + faceEl + "，氣場一致、表裡如一"; }
+  else if (SHENG[zodEl] === faceEl){ elementDelta = 3; elementNote = "生肖屬" + zodEl + "生臉型之" + faceEl + "，內在能量能滋養外在表現"; }
+  else if (SHENG[faceEl] === zodEl){ elementDelta = 1; elementNote = "臉型屬" + faceEl + "生生肖之" + zodEl + "，外在形象為你帶來機會"; }
+  else if (KE[zodEl] === faceEl){ elementDelta = -2; elementNote = "生肖屬" + zodEl + "剋臉型之" + faceEl + "，內外偶有拉扯，重要場合先沉澱再表現"; }
+  else if (KE[faceEl] === zodEl){ elementDelta = -1; elementNote = "臉型屬" + faceEl + "剋生肖之" + zodEl + "，形象強勢時留意傾聽他人"; }
+
+  var total = clamp(Math.round(
+    tingWeighted * .30 + organWeighted * .42 + m.symmetry * .10 + complexion * .08
+    + 72 * .10 + rel.delta + elementDelta
+  ), 38, 98);
+
+  var grade = total >= 88 ? "大吉" : total >= 80 ? "吉" : total >= 72 ? "中吉" : total >= 63 ? "中平" : "需留意";
+
+  /* 五大運勢 */
+  var dims = [
+    {name:"事業運", score: clamp(Math.round(avg(m.forehead, m.tingMid, m.brow) + rel.delta*.4), 35, 98),
+     note: pick(avg(m.forehead, m.tingMid), "官祿宮開闊、中停有力，事業格局佳，適合承擔更大責任。", "事業根基穩健，靠累積與口碑逐步上升。", "事業宜先求穩、累積專業，重大轉換多評估再行動。")},
+    {name:"財運", score: clamp(Math.round(avg(m.nose, m.chin, m.tingLow) + rel.delta*.3), 35, 98),
+     note: pick(avg(m.nose, m.chin), "財帛宮豐隆、地閣厚實，賺錢與守財能力兼具。", "財運平穩，量入為出、定期儲蓄即可累積可觀成果。", "財帛宮提醒守財：避免衝動消費與高風險投資，先建立備用金。")},
+    {name:"感情運", score: clamp(Math.round(avg(m.eyeTail, m.mouth, m.underEye) + (p.gender==="女" ? 1 : 0)), 35, 98),
+     note: pick(avg(m.eyeTail, m.mouth), "夫妻宮平潤、唇形有情，感情表達溫暖，容易建立穩定關係。", "感情運平順，真誠溝通比浪漫攻勢更能長久。", "感情上容易想太多或表達保留，試著把需求說出口，關係會更輕鬆。")},
+    {name:"健康運", score: clamp(Math.round(avg(m.shangen, ear, complexion)), 35, 98),
+     note: pick(avg(m.shangen, complexion), "疾厄宮平整、氣色明亮，體力與恢復力都不錯。", "健康大致平穩，維持作息與運動習慣即可。", "氣色與疾厄宮提醒多休息：睡眠、腸胃與肩頸是近期保養重點，不舒服請就醫檢查。")},
+    {name:"貴人緣", score: clamp(Math.round(avg(m.yintang, m.temple, m.symmetry) + rel.delta*.5), 35, 98),
+     note: pick(avg(m.yintang, m.temple), "命宮開闊、遷移宮飽滿，人緣與貴人運俱佳，出外發展有利。", "人緣平穩，誠信待人自然累積貴人。", "貴人緣需主動經營：多參與社群、適時開口求助，別什麼都自己扛。")}
+  ];
+
+  /* 十二宮 */
+  var partnerWord = p.gender === "女" ? "伴侶" : p.gender === "男" ? "伴侶" : "伴侶";
+  var palaces = [
+    {name:"命宮", where:"印堂", score:m.yintang,
+     text:pick(m.yintang,"印堂開闊明亮，心胸開朗、判斷清晰，整體運勢的底盤很穩。","印堂寬窄適中，思慮周全，凡事想清楚再出手是你的優勢。","印堂偏窄或紋路較多，容易思慮過重、給自己壓力；放寬心，運勢也會跟著開闊。")},
+    {name:"財帛宮", where:"鼻頭鼻翼", score:m.nose,
+     text:pick(m.nose,"鼻形豐隆、準頭圓潤，財源與守財力俱佳，是典型的聚財相。","鼻相中正，財運靠正財累積，穩定中求成長。","鼻翼或準頭較弱，錢財容易來去匆匆；記帳與自動儲蓄能有效補強財庫。")},
+    {name:"兄弟宮", where:"眉毛", score:m.brow,
+     text:pick(m.brow,"眉形順生有勢，與手足朋友情誼深厚，團隊中是可靠的夥伴。","眉相平穩，人際關係和氣，朋友貴精不貴多。","眉形較雜或壓眼，情緒來時容易衝動；與人意見不同時先深呼吸，少很多口舌。")},
+    {name:"田宅宮", where:"眉眼之間", score:avg(m.brow, m.eye),
+     text:pick(avg(m.brow,m.eye),"眉眼間距開闊，家庭運與居住運佳，容易擁有安穩的居所與後盾。","田宅宮平穩，住家與家人關係大致和諧。","眉眼之間較緊，家中瑣事容易煩心；把居住空間整理舒適，心情與運勢都會改善。")},
+    {name:"男女宮", where:"下眼瞼", score:m.underEye,
+     text:pick(m.underEye,"臥蠶豐潤，與晚輩、子女緣分佳，也主桃花與人緣魅力。","男女宮平穩，與年輕世代相處融洽。","下眼瞼較平或疲倦感重，多半是睡眠不足；睡飽一點，桃花與精神一起回來。")},
+    {name:"夫妻宮", where:"眼尾魚尾", score:m.eyeTail,
+     text:pick(m.eyeTail,"眼尾平潤上揚，與" + partnerWord + "相處和諧，感情穩定度高。","夫妻宮平穩，感情靠日常經營，細水長流。","眼尾紋路或下垂感較明顯，感情中容易累積小情緒；定期好好溝通，別讓小事變大事。")},
+    {name:"疾厄宮", where:"山根", score:m.shangen,
+     text:pick(m.shangen,"山根平整連貫，體質底子不錯，抗壓與恢復力佳。","疾厄宮平穩，注意規律作息即可維持健康。","山根較低或有橫紋感，提醒留意睡眠與腸胃；身體有狀況請以醫師檢查為準。")},
+    {name:"遷移宮", where:"額頭兩端", score:m.temple,
+     text:pick(m.temple,"額角飽滿，出外運與異地發展運佳，適合跨界、旅行與新環境。","遷移宮平穩，換環境適應力中等，提前準備即可。","額角較窄，不太喜歡變動；偶爾踏出舒適圈，反而會帶來新機會。")},
+    {name:"奴僕宮", where:"下頜兩側", score:m.jaw,
+     text:pick(m.jaw,"下頜方正有肉，領導與管理能力佳，部屬與晚輩緣好。","奴僕宮平穩，帶人以誠相待即可服眾。","下頜較尖削，凡事容易親力親為；學會授權分工，運勢會輕鬆很多。")},
+    {name:"官祿宮", where:"額頭正中", score:m.forehead,
+     text:pick(m.forehead,"額頭高廣飽滿，智慧與事業企圖心兼具，職場上升空間大。","官祿宮平穩，事業靠實力與資歷逐步累積。","額頭較低窄，早年較勞碌；靠後天進修與貴人提攜，中晚年反而漸入佳境。")},
+    {name:"福德宮", where:"眉毛上方", score:avg(m.forehead, m.brow),
+     text:pick(avg(m.forehead,m.brow),"福德宮飽滿，福氣與享受運佳，懂得生活也容易知足常樂。","福德宮平穩，勞逸平衡就是你的福氣。","福德宮較平，操心多、享受少；刻意安排休息與嗜好，福氣是養出來的。")},
+    {name:"父母宮", where:"左右額角", score:avg(m.temple, m.symmetry),
+     text:pick(avg(m.temple,m.symmetry),"日月角飽滿對稱，長輩緣佳，容易得到提攜與照顧。","父母宮平穩，與長輩關係和氣，靠自己也靠緣分。","額角較不對稱，與長輩溝通容易有代溝；多一點耐心，關係會慢慢改善。")}
+  ];
+
+  /* 五官 */
+  var organs = [
+    {name:"耳", officer:"採聽官・主少年運與腎氣", score:ear,
+     text:(earEstimated ? "（照片推估）" : "") + pick(ear,"耳相厚實有福，聰明好學、福氣綿長。","耳相適中，福氣平穩，靠後天努力累積。","耳相較薄，少年運較勞碌；但相不獨論，晚年運看下停與氣色補強。")},
+    {name:"眉", officer:"保壽官・主健康與手足情", score:m.brow,
+     text:pick(m.brow,"眉清順生、長過於眼，重情重義、名望運佳，也主健康長壽。","眉相清秀適中，性格溫和，人際關係平順。","眉形雜亂或稀疏，情緒與健康要多留意；修整眉形、規律運動都有幫助。")},
+    {name:"眼", officer:"監察官・主意志與心地", score:m.eye,
+     text:pick(m.eye,"眼神黑白分明、藏神不露，心地正直、決斷力強，是貴相。","眼相溫和，待人真誠，意志力穩定。","眼神較散多半是疲勞訊號；睡飽、減少螢幕時間，神采回來運勢也回來。")},
+    {name:"鼻", officer:"審辨官・主財富與自尊", score:m.nose,
+     text:pick(m.nose,"鼻樑挺直、準頭圓潤如懸膽，財運亨通、心地忠厚。","鼻相中正，財運與自尊心平衡，穩紮穩打型。","鼻相較弱提醒守財與自信：理財紀律和專業累積是最好的改運法。")},
+    {name:"口", officer:"出納官・主食祿與信用", score:m.mouth,
+     text:pick(m.mouth,"唇紅齒白、嘴角上揚，食祿豐足、人緣好、說話有信用。","口形適中，表達得體，信用平穩累積。","唇色或嘴角較弱，說話宜三思、飲食宜節制；多微笑，口相也會跟著變好。")}
+  ];
+
+  return {
+    total: total, grade: grade, dims: dims, palaces: palaces, organs: organs,
+    tingScores: tingScores, stage: stage, rel: rel, yearZ: yearZ,
+    faceEl: faceEl, zodEl: zodEl, elementNote: elementNote, complexion: complexion
+  };
+}
+
+var lastResult = null;
+function showResult(){
+  var r = composeResult();
+  lastResult = r;
+  var p = profile;
+  var stageName = ["上停（早年運）","中停（中年運）","下停（晚年運）"][r.stage];
+
+  $("whoLine").innerHTML =
+    "<b>" + p.gender + "</b>・<b>" + p.age + " 歲</b>・屬<b>" + ZODIACS[p.zodiac].n + "</b>（五行屬" + r.zodEl + "）" +
+    "<br/>目前正值 <b>" + stageName + "</b> 當運" +
+    (metrics.source === "photo" ? "・照片量測判讀" : "・手動特徵判讀");
+
+  $("gradeText").textContent = r.grade;
+  $("gradeText").style.fontSize = r.grade.length > 2 ? "29px" : "";
+  $("gradeText").style.letterSpacing = r.grade.length > 2 ? ".02em" : "";
+  $("totalScore").textContent = r.total;
+  var stamp = $("gradeStamp");
+  stamp.classList.remove("go"); void stamp.offsetWidth; stamp.classList.add("go");
+  var ring = $("ringFill");
+  ring.style.transition = "none";
+  ring.style.strokeDashoffset = "314.2";
+  ring.style.stroke = r.total >= 80 ? "var(--good)" : r.total >= 65 ? "var(--gold)" : "var(--warn)";
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){
+    ring.style.transition = "stroke-dashoffset 1.1s cubic-bezier(.2,.8,.3,1)";
+    ring.style.strokeDashoffset = String(314.2 * (1 - r.total / 100));
+  });});
+
+  var tags = [
+    {t: r.faceEl + "形臉", cls:""},
+    {t: NOW_YEAR + " " + ganzhiOfYear(NOW_YEAR) + "年・" + r.rel.key, cls: r.rel.cool ? "cool" : r.rel.hot ? "hot" : ""},
+    {t: stageName.split("（")[0] + "當運", cls:""}
+  ];
+  $("tagRow").innerHTML = tags.map(function(x){
+    return '<span class="tag-pill ' + x.cls + '">' + x.t + '</span>';
+  }).join("");
+
+  var best = r.dims.slice().sort(function(a,b){ return b.score - a.score; })[0];
+  var worst = r.dims.slice().sort(function(a,b){ return a.score - b.score; })[0];
+  $("verdictText").textContent =
+    "綜合面相格局、" + p.age + " 歲當運三停與屬" + ZODIACS[p.zodiac].n + "今年的太歲關係，你的總運勢評為「" + r.grade + "」。" +
+    "五大運勢中以" + best.name + "最旺（" + best.score + " 分），" + worst.name + "相對需要多留意（" + worst.score + " 分）。" +
+    (r.elementNote ? r.elementNote + "。" : "") +
+    (r.total >= 80 ? "整體格局明亮，是適合主動出擊、把握機會的時期。"
+      : r.total >= 65 ? "整體平穩向好，穩紮穩打、累積實力，運勢會逐步上揚。"
+      : "目前運勢較需要沉澱，宜守不宜攻，把基礎打好，轉機往往就在下一個階段。");
+
+  /* 五大運勢條 */
+  $("fiveBars").innerHTML = r.dims.map(function(d){
+    var c = d.score >= 80 ? "var(--good)" : d.score >= 65 ? "var(--gold)" : "var(--warn)";
+    return '<div class="bar-row"><span class="bl">' + d.name + '</span>' +
+      '<div class="bar-track"><div class="bar-fill" data-w="' + d.score + '" style="background:' + c + '"></div></div>' +
+      '<span class="bv" style="color:' + c + '">' + d.score + '</span>' +
+      '<div class="bar-note">' + d.note + '</div></div>';
+  }).join("");
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){
+    document.querySelectorAll(".bar-fill").forEach(function(el){ el.style.width = el.dataset.w + "%"; });
+  });});
+
+  /* 三停 */
+  var tingMeta = [
+    {t:"上停", age:"15–30歲・早年"},
+    {t:"中停", age:"31–50歲・中年"},
+    {t:"下停", age:"51歲後・晚年"}
+  ];
+  $("tingRow").innerHTML = tingMeta.map(function(tm, i){
+    var sc = Math.round(r.tingScores[i]);
+    var c = sc >= 80 ? "var(--good)" : sc >= 65 ? "var(--gold)" : "var(--warn)";
+    return '<div class="ting-card' + (i === r.stage ? " now" : "") + '">' +
+      '<div class="t">' + tm.t + '</div><div class="age">' + tm.age + '</div>' +
+      '<div class="sc" style="color:' + c + '">' + sc + '</div>' +
+      (i === r.stage ? '<span class="now-tag">當運</span>' : "") + '</div>';
+  }).join("");
+  var tingTexts = [
+    pick(r.tingScores[0], "上停飽滿，早年得長輩提攜、學習運佳。", "上停平穩，早年靠自己努力打底。", "上停較弱，早年較勞碌，但大器晚成者多半如此。"),
+    pick(r.tingScores[1], "中停有力，中年事業財運是人生高峰期。", "中停平穩，中年穩健累積、漸入佳境。", "中停提醒中年宜穩健理財、注意健康，勿過度操勞。"),
+    pick(r.tingScores[2], "下停厚實，晚年福氣與財庫俱佳，能享天倫之樂。", "下停平穩，晚年生活安穩，靠儲蓄與健康累積。", "下停較弱，晚年更要提早規劃退休與健康，現在開始都不晚。")
+  ];
+  $("tingNote").textContent = tingTexts.join(" ") +
+    " 你目前 " + p.age + " 歲，正走" + stageName + "，這一停的分數對總運勢影響最大。";
+
+  /* 五官 */
+  $("organList").innerHTML = r.organs.map(function(o){
+    var sc = Math.round(o.score);
+    var c = sc >= 80 ? "var(--good)" : sc >= 65 ? "var(--gold)" : "var(--warn)";
+    return '<div class="organ"><div class="ic">' + o.name + '</div><div class="bd">' +
+      '<div class="tt">' + o.name + '相<span class="officer">' + o.officer + '</span>' +
+      '<span class="sc" style="color:' + c + '">' + sc + '</span></div>' +
+      '<p>' + o.text + '</p></div></div>';
+  }).join("");
+
+  /* 十二宮 */
+  $("palaceGrid").innerHTML = r.palaces.map(function(pl){
+    var lv = levelOf(pl.score);
+    return '<div class="palace"><div class="pt"><b>' + pl.name + '</b>' +
+      '<span class="where">' + pl.where + '</span>' +
+      '<span class="lv" style="background:' + lv.c + '">' + lv.t + " " + Math.round(pl.score) + '</span></div>' +
+      '<p>' + pl.text + '</p></div>';
+  }).join("");
+
+  /* 今年運勢 + 幸運物 */
+  $("yearTitle").textContent = NOW_YEAR + " " + ganzhiOfYear(NOW_YEAR) + "年・屬" + ZODIACS[p.zodiac].n + "運勢";
+  $("yearHint").textContent = "以今年太歲（屬" + ZODIACS[r.yearZ].n + "）對照你的生肖：" + r.rel.key + "。";
+  $("yearText").textContent = r.rel.text;
+  var luckyEl = SHENG[r.zodEl]; /* 生我者為貴人五行 */
+  var li = ELEMENT_INFO[luckyEl];
+  $("luckyRow").innerHTML =
+    '<div class="lk"><div class="k">幸運色</div><div class="v"><span class="swatch" style="background:' + li.hex + '"></span>' + li.color + '</div></div>' +
+    '<div class="lk"><div class="k">幸運方位</div><div class="v">' + li.dir + '</div></div>' +
+    '<div class="lk"><div class="k">幸運數字</div><div class="v">' + li.num + '</div></div>';
+
+  /* 建議：依最弱兩項 + 通用 */
+  var adviceMap = {
+    "事業運":"事業：今年把一件代表作做好，比同時開很多戰線更能提升官祿運；重要會議前整理儀容，印堂明亮、眼神有神，貴人自然靠近。",
+    "財運":"財運：設定自動儲蓄與消費上限，守住財帛宮；大額投資先冷靜三天，避免衝動破財。",
+    "感情運":"感情：把需求與感受說出口，少用猜的；眼尾夫妻宮最怕累積情緒，定期約會與溝通是最好的化解。",
+    "健康運":"健康：睡眠是第一改運法，睡飽氣色與眼神都會變好；久坐族每小時起身活動，身體有狀況請就醫。",
+    "貴人緣":"貴人緣：主動參與社群與活動、適時開口求助；遷移宮運靠「走出去」，旅行與跨界合作都加分。"
+  };
+  var sorted = r.dims.slice().sort(function(a,b){ return a.score - b.score; });
+  var advices = [adviceMap[sorted[0].name], adviceMap[sorted[1].name],
+    "儀容即運勢：眉毛修整齊、保持微笑與挺直姿態，是最便宜也最有效的「改相」方法——相由心生，神采先到，運勢跟著到。"];
+  if (r.rel.hot) advices.push("今年犯太歲，傳統上可到廟裡安太歲求心安；更實際的是行事留緩衝、重要文件多核對，穩就是福。");
+  $("adviceList").innerHTML = advices.map(function(a){ return "<li>" + a + "</li>"; }).join("");
+
+  goStep(3);
+  if (r.total >= 80){
+    say("恭喜恭喜！格局明亮，今年好好把握機會。", "happy", false);
+    setTimeout(spawnConfetti, REDUCED_MOTION ? 0 : 420);
+  } else if (r.total >= 65){
+    say("平穩向好。穩紮穩打，運勢會逐步上揚。", "nod", false);
+  } else {
+    say("莫慌，相由心生。老夫的叮嚀在下面，照著調整。", "warn", false);
+  }
+  revealSound();
+  if (navigator.vibrate) navigator.vibrate(60);
+}
+
+/* ================= 圖卡下載 ================= */
+$("downloadBtn").addEventListener("click", function(){
+  if (!lastResult) return;
+  var r = lastResult, p = profile;
+  var W = 1080, H = 1350;
+  var c = document.createElement("canvas");
+  c.width = W; c.height = H;
+  var x = c.getContext("2d");
+  var bg = x.createLinearGradient(0,0,0,H);
+  bg.addColorStop(0,"#fff6ec"); bg.addColorStop(1,"#ffe3c4");
+  x.fillStyle = bg; x.fillRect(0,0,W,H);
+  x.strokeStyle = "#c93a26"; x.lineWidth = 6;
+  x.strokeRect(36,36,W-72,H-72);
+  x.strokeStyle = "#d98a1f"; x.lineWidth = 2;
+  x.strokeRect(54,54,W-108,H-108);
+
+  x.textAlign = "center";
+  x.fillStyle = "#c93a26";
+  x.font = "900 84px 'Noto Serif TC', serif";
+  x.fillText("看 面 相", W/2, 168);
+  x.fillStyle = "#7a5c48";
+  x.font = "700 34px 'Noto Sans TC', sans-serif";
+  x.fillText(p.gender + "・" + p.age + " 歲・屬" + ZODIACS[p.zodiac].n + "・" + r.faceEl + "形臉", W/2, 228);
+
+  /* 照片或生肖大字 */
+  var cx = W/2, cy = 440, rad = 150;
+  x.save();
+  x.beginPath(); x.arc(cx, cy, rad, 0, 6.283); x.clip();
+  if (photoDataURL){
+    var img = new Image();
+    img.onload = function(){ finishCard(img); };
+    img.src = photoDataURL;
+  } else {
+    x.fillStyle = "#fff1de"; x.fillRect(cx-rad, cy-rad, rad*2, rad*2);
+    x.fillStyle = "#c93a26";
+    x.font = "900 170px 'Noto Serif TC', serif";
+    x.fillText(ZODIACS[p.zodiac].n, cx, cy + 62);
+    finishCard(null);
+  }
+  function finishCard(img){
+    if (img){
+      var s = Math.max(rad*2/img.width, rad*2/img.height);
+      x.drawImage(img, cx - img.width*s/2, cy - img.height*s/2, img.width*s, img.height*s);
+    }
+    x.restore();
+    x.strokeStyle = "#d98a1f"; x.lineWidth = 7;
+    x.beginPath(); x.arc(cx, cy, rad, 0, 6.283); x.stroke();
+
+    /* 等級印章 */
+    x.save();
+    x.translate(W/2 - 210, 730); x.rotate(-0.1);
+    x.strokeStyle = "#c93a26"; x.lineWidth = 7;
+    x.strokeRect(-105,-85,210,170);
+    x.fillStyle = "#c93a26";
+    x.font = "900 76px 'Noto Serif TC', serif";
+    x.fillText(r.grade, 0, 8);
+    x.font = "700 28px 'Noto Sans TC', sans-serif";
+    x.fillText("面 相 總 評", 0, 58);
+    x.restore();
+
+    x.fillStyle = "#33241a";
+    x.font = "900 96px 'Noto Sans TC', sans-serif";
+    x.fillText(String(r.total), W/2 + 190, 745);
+    x.fillStyle = "#7a5c48";
+    x.font = "700 30px 'Noto Sans TC', sans-serif";
+    x.fillText("綜合運勢分", W/2 + 190, 795);
+
+    /* 五大運勢條 */
+    var y0 = 880;
+    r.dims.forEach(function(d, i){
+      var y = y0 + i * 68;
+      x.textAlign = "right";
+      x.fillStyle = "#33241a";
+      x.font = "900 34px 'Noto Sans TC', sans-serif";
+      x.fillText(d.name, 300, y + 12);
+      x.textAlign = "left";
+      x.fillStyle = "#f0d9c2";
+      x.beginPath();
+      if (x.roundRect) x.roundRect(325, y - 16, 520, 30, 15); else x.rect(325, y - 16, 520, 30);
+      x.fill();
+      x.fillStyle = d.score >= 80 ? "#1f7a6d" : d.score >= 65 ? "#d98a1f" : "#c93a26";
+      x.beginPath();
+      if (x.roundRect) x.roundRect(325, y - 16, 520 * d.score / 100, 30, 15); else x.rect(325, y - 16, 520 * d.score / 100, 30);
+      x.fill();
+      x.fillStyle = "#33241a";
+      x.font = "900 36px 'Noto Sans TC', sans-serif";
+      x.fillText(String(d.score), 870, y + 13);
+    });
+
+    x.textAlign = "center";
+    x.fillStyle = "#7a5c48";
+    x.font = "500 27px 'Noto Sans TC', sans-serif";
+    x.fillText(NOW_YEAR + " " + ganzhiOfYear(NOW_YEAR) + "年・" + r.rel.key + "・三停五官十二宮綜合判讀", W/2, 1252);
+    x.font = "500 24px 'Noto Sans TC', sans-serif";
+    x.fillText("傳統面相學整理，僅供娛樂參考", W/2, 1296);
+
+    var a = document.createElement("a");
+    a.download = "看面相-命盤圖卡.png";
+    a.href = c.toDataURL("image/png");
+    a.click();
+    chime(784,.4,.06); chime(1046,.5,.05,.12);
+  }
+});
+</script>
+</body>
+</html>
